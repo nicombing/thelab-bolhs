@@ -33,6 +33,7 @@
           <button type="button" class="nav-tab" data-nav="routines">Routines</button>
           <button type="button" class="nav-tab" data-nav="tasks">Tasks</button>
           <button type="button" class="nav-tab" data-nav="projects">Projects</button>
+          <button type="button" class="nav-tab" data-nav="coop">Coop</button>
         </nav>
 
         <div class="topbar-actions">
@@ -93,6 +94,10 @@
               <div class="stat-box">
                 <span class="stat-label">Explorer Level</span>
                 <strong class="stat-value stat-rank" id="home-rank-label">Curious Sprout</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Today's Eggs</span>
+                <strong class="stat-value" id="home-coop-stat">0 eggs</strong>
               </div>
             </div>
           </div>
@@ -188,6 +193,31 @@
               </div>
             </div>
             <button type="button" class="btn btn-primary btn-block" data-open-view="projects">Open My Projects</button>
+          </article>
+
+          <!-- Pillar 4: Chicken Coop -->
+          <article class="pillar-card pillar-coop">
+            <div class="pillar-card-top">
+              <span class="pillar-icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M24 9c-7.5 0-13 9.5-13 18.5C11 35.5 16.5 40 24 40s13-4.5 13-12.5C37 18.5 31.5 9 24 9z"/>
+                  <path d="M18 25c0-3.5 2-7 4.5-8.5"/>
+                </svg>
+              </span>
+              <span class="pillar-tag tag-peach">Daily Egg Log</span>
+            </div>
+            <h3>4. Chicken Coop Eggs</h3>
+            <p>Tap which coop box laid an egg today! Boxes 1–3 have 1 hen, and Box 4 has 2 hens.</p>
+            <div class="pillar-progress-wrap">
+              <div class="pillar-progress-meta">
+                <span id="pillar-coop-label">0 eggs laid today</span>
+                <strong id="pillar-coop-pct">0 / 5 hens</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill fill-peach" id="pillar-coop-bar" style="width: 0%;"></div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" data-open-view="coop">Open Chicken Coop</button>
           </article>
         </div>
 
@@ -575,6 +605,60 @@
             </div>
             <div id="project-submit-feedback" class="submission-feedback hidden" aria-live="polite"></div>
           </div>
+        </section>
+      </section>
+
+      <!-- VIEW 6B: CHICKEN COOP EGG RECORD -->
+      <section id="coop-view" class="coop-view container hidden" aria-live="polite">
+        <div class="view-top-banner">
+          <div>
+            <span class="section-tag tag-peach">Pillar 4 • Chicken Coop</span>
+            <h1>My Chicken Coop Egg Log</h1>
+            <p>Tap a box below when you find an egg today! Boxes 1–3 have 1 hen, and Box 4 has 2 hens.</p>
+          </div>
+          <div class="routine-header-pills">
+            <div class="streak-pill coop-today-pill" id="coop-today-pill">0 Eggs Today</div>
+          </div>
+        </div>
+
+        <!-- Mon-Sun Weekly Day Picker -->
+        <div class="week-ribbon-card">
+          <div class="week-ribbon-head">
+            <strong id="coop-selected-date-label">Today</strong>
+            <span class="week-ribbon-hint">Tap any day this week to check or update eggs</span>
+          </div>
+          <div id="coop-week-ribbon" class="week-ribbon" role="tablist" aria-label="Days of this week for chicken coop"></div>
+        </div>
+
+        <!-- Ready Daily Egg Record Summary -->
+        <section class="coop-summary-card" id="coop-summary-card" aria-label="Selected day egg summary">
+          <div class="coop-summary-main">
+            <div class="coop-basket-visual" id="coop-basket-visual" aria-hidden="true"></div>
+            <div>
+              <span class="section-tag tag-amber" id="coop-summary-badge">Today's Egg Record</span>
+              <h2 id="coop-summary-title">0 Eggs Laid Today</h2>
+              <p id="coop-summary-sub">Tap a box below to record which hens laid an egg today!</p>
+            </div>
+          </div>
+          <div class="coop-summary-actions">
+            <button type="button" id="coop-jump-today-btn" class="btn btn-secondary btn-sm hidden">Back to Today</button>
+            <span id="coop-save-status" class="save-status">Saved automatically</span>
+          </div>
+        </section>
+
+        <!-- 4 Coop Box Tap Cards -->
+        <div id="coop-boxes-grid" class="coop-boxes-grid"></div>
+
+        <!-- Weekly Data Record Table -->
+        <section class="coop-record-card" aria-labelledby="coop-weekly-title">
+          <div class="coop-record-head">
+            <div>
+              <span class="section-tag tag-teal">Weekly Data Record</span>
+              <h2 id="coop-weekly-title">This Week's Coop Eggs</h2>
+            </div>
+            <span class="streak-pill" id="coop-week-total-pill">0 Eggs This Week</span>
+          </div>
+          <div id="coop-weekly-record" class="coop-record-table-wrap"></div>
         </section>
       </section>
 

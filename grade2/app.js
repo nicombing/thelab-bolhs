@@ -18,9 +18,18 @@
   const TASKS = DATA.tasks || [];
   const PROJECTS = DATA.projects || [];
   const ROUTINE_GROUPS = DATA.routineGroups || [];
+  const COOP_BOXES = [
+    { id: "box1", label: "Box 1", hens: 1, maxEggs: 1, color: "amber" },
+    { id: "box2", label: "Box 2", hens: 1, maxEggs: 1, color: "teal" },
+    { id: "box3", label: "Box 3", hens: 1, maxEggs: 1, color: "lavender" },
+    { id: "box4", label: "Box 4", hens: 2, maxEggs: 2, color: "peach" }
+  ];
+  const TOTAL_COOP_HENS = COOP_BOXES.reduce((sum, b) => sum + b.hens, 0);
 
   let state = loadState();
   let selectedDateKey = getTodayKey();
+  let coopSelectedDateKey = getTodayKey();
+  let coopLastAnimatedBox = null;
   let currentTaskId = null;
   let currentProjectId = null;
   let activeTaskFilter = "all";
@@ -140,6 +149,22 @@
     };
   }
 
+  function defaultCoopDayLog() {
+    return {
+      box1: 0,
+      box2: 0,
+      box3: 0,
+      box4: 0,
+      updatedAt: null
+    };
+  }
+
+  function clampCoopCount(val, maxEggs) {
+    const n = Number(val);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return Math.min(Math.floor(n), maxEggs);
+  }
+
   function createBaseState() {
     const tasksMap = {};
     TASKS.forEach((t) => {
@@ -155,6 +180,7 @@
       routinesVersion: ROUTINES_VERSION,
       routines: (DATA.defaultRoutines || []).map((r) => Object.assign({}, r)),
       routineLogs: {},
+      coopLogs: {},
       tasks: tasksMap,
       projects: projectsMap,
       feedback: {},
@@ -199,6 +225,20 @@
         const entry = raw.routineLogs[dateKey];
         if (entry && typeof entry === "object") {
           base.routineLogs[dateKey] = Object.assign(defaultRoutineDayLog(), entry);
+        }
+      });
+    }
+    if (raw.coopLogs && typeof raw.coopLogs === "object") {
+      Object.keys(raw.coopLogs).forEach((dateKey) => {
+        const entry = raw.coopLogs[dateKey];
+        if (entry && typeof entry === "object") {
+          base.coopLogs[dateKey] = {
+            box1: clampCoopCount(entry.box1, 1),
+            box2: clampCoopCount(entry.box2, 1),
+            box3: clampCoopCount(entry.box3, 1),
+            box4: clampCoopCount(entry.box4, 2),
+            updatedAt: entry.updatedAt || null
+          };
         }
       });
     }
@@ -250,6 +290,23 @@
       state.routineLogs[dateKey] = defaultRoutineDayLog();
     }
     return state.routineLogs[dateKey];
+  }
+
+  function getCoopDayLog(dateKey) {
+    if (!state.coopLogs[dateKey]) {
+      state.coopLogs[dateKey] = defaultCoopDayLog();
+    }
+    return state.coopLogs[dateKey];
+  }
+
+  function getCoopDayTotal(log) {
+    if (!log) return 0;
+    return COOP_BOXES.reduce((sum, b) => sum + clampCoopCount(log[b.id], b.maxEggs), 0);
+  }
+
+  function getCoopBoxesLaidCount(log) {
+    if (!log) return 0;
+    return COOP_BOXES.filter((b) => clampCoopCount(log[b.id], b.maxEggs) > 0).length;
   }
 
   function getActiveRoutines() {
@@ -431,6 +488,15 @@
       if (fb && fb.stamp) totalStars += 2;
     });
 
+    // Chicken coop egg stars (1 star per recorded egg)
+    Object.values(state.coopLogs || {}).forEach((cLog) => {
+      totalStars += getCoopDayTotal(cLog);
+    });
+
+    const todayCoopLog = state.coopLogs[getTodayKey()];
+    const todayEggs = getCoopDayTotal(todayCoopLog);
+    const todayCoopBoxes = getCoopBoxesLaidCount(todayCoopLog);
+
     let rank = "Curious Sprout";
     if (totalStars >= 60) rank = "Grade 2 Champion";
     else if (totalStars >= 40) rank = "Super Explorer";
@@ -444,6 +510,8 @@
       totalTasks: TASKS.length,
       doneProjectSteps,
       totalProjectSteps,
+      todayEggs,
+      todayCoopBoxes,
       totalStars,
       rank,
       streak: getRoutineStreak()
@@ -459,6 +527,7 @@
     "task-detail",
     "projects",
     "project-detail",
+    "coop",
     "report",
     "parent"
   ];
@@ -514,6 +583,10 @@
     document.getElementById("home-tasks-stat").textContent = `${stats.tasksDone} / ${stats.totalTasks}`;
     document.getElementById("home-projects-stat").textContent = `${stats.doneProjectSteps} / ${stats.totalProjectSteps}`;
     document.getElementById("home-rank-label").textContent = stats.rank;
+    const homeCoopStat = document.getElementById("home-coop-stat");
+    if (homeCoopStat) {
+      homeCoopStat.textContent = `${stats.todayEggs} ${stats.todayEggs === 1 ? "egg" : "eggs"}`;
+    }
 
     document.getElementById("home-mascot-svg").innerHTML = mascot.svg;
     document.getElementById("home-mascot-name").textContent = mascot.name;
@@ -523,6 +596,7 @@
     const rPct = stats.totalRoutines ? Math.round((stats.todayChecked / stats.totalRoutines) * 100) : 0;
     const tPct = stats.totalTasks ? Math.round((stats.tasksDone / stats.totalTasks) * 100) : 0;
     const pPct = stats.totalProjectSteps ? Math.round((stats.doneProjectSteps / stats.totalProjectSteps) * 100) : 0;
+    const cPct = TOTAL_COOP_HENS ? Math.round((stats.todayEggs / TOTAL_COOP_HENS) * 100) : 0;
 
     document.getElementById("pillar-routines-label").textContent = `${stats.todayChecked} of ${stats.totalRoutines} done today`;
     document.getElementById("pillar-routines-pct").textContent = `${rPct}%`;
@@ -535,6 +609,13 @@
     document.getElementById("pillar-projects-label").textContent = `${stats.doneProjectSteps} of ${stats.totalProjectSteps} steps done`;
     document.getElementById("pillar-projects-pct").textContent = `${pPct}%`;
     document.getElementById("pillar-projects-bar").style.width = `${pPct}%`;
+
+    const coopLabel = document.getElementById("pillar-coop-label");
+    if (coopLabel) {
+      coopLabel.textContent = `${stats.todayEggs} ${stats.todayEggs === 1 ? "egg" : "eggs"} laid today`;
+      document.getElementById("pillar-coop-pct").textContent = `${stats.todayEggs} / ${TOTAL_COOP_HENS} hens`;
+      document.getElementById("pillar-coop-bar").style.width = `${cPct}%`;
+    }
 
     // Encouragement Stamps Shelf
     const stampsSection = document.getElementById("home-stamps-section");
@@ -1418,6 +1499,14 @@
       lines.push(`Show & Tell: ${ps.showcaseText || "-"}`);
       lines.push(``);
     });
+    lines.push(`=== CHICKEN COOP EGG RECORD (THIS WEEK) ===`);
+    getCurrentWeekDates().forEach((d) => {
+      const cLog = state.coopLogs[d.key];
+      const total = getCoopDayTotal(cLog);
+      lines.push(
+        `${d.key} (${d.shortDay}): Box1=${cLog?.box1 || 0}, Box2=${cLog?.box2 || 0}, Box3=${cLog?.box3 || 0}, Box4=${cLog?.box4 || 0} | Total=${total}`
+      );
+    });
     return lines.join("\n");
   }
 
@@ -1668,12 +1757,249 @@
     });
   }
 
+  function renderHenSvg(hens) {
+    const singleHen = `
+      <svg class="coop-hen-svg" viewBox="0 0 64 56" fill="none" aria-hidden="true">
+        <path d="M18 34c0-10 7-17 16-17s15 6 15 15c0 9-6 15-16 15-9 0-15-5-15-13z" fill="#fbbf24" stroke="#92400e" stroke-width="2.2"/>
+        <path d="M12 28l7 3-2 7-7-3c-1.5-2.5-.5-5.5 2-7z" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+        <circle cx="42" cy="23" r="8" fill="#fde68a" stroke="#92400e" stroke-width="2.2"/>
+        <path d="M39 14c0-2.5 2-4 3.5-2.5 1-2.5 4-2 4 .5 2-.5 3.5 1.5 2 3.5" fill="#ef4444" stroke="#991b1b" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M49 23l6 2-5.5 2.5" fill="#ea580c" stroke="#9a3412" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle cx="44" cy="21.5" r="1.5" fill="#1e293b"/>
+        <path d="M26 32c3 2 7 2 10 0" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    `;
+    if (hens === 2) {
+      return `<div class="coop-hens-pair">${singleHen}${singleHen}</div>`;
+    }
+    return `<div class="coop-hens-pair">${singleHen}</div>`;
+  }
+
+  function renderEggSlotSvg(filled, animate) {
+    return `
+      <span class="coop-egg-slot ${filled ? "is-filled" : ""} ${animate ? "egg-pop" : ""}" aria-hidden="true">
+        <svg viewBox="0 0 36 44" fill="none">
+          <path d="M18 4C11.5 4 6 14 6 24.5 6 33.5 11.2 40 18 40s12-6.5 12-15.5C30 14 24.5 4 18 4z"
+            fill="${filled ? "#fef3c7" : "#f8fafc"}"
+            stroke="${filled ? "#d97706" : "#cbd5e1"}"
+            stroke-width="2.4"
+            ${filled ? "" : 'stroke-dasharray="4 3"'}/>
+          ${filled ? '<path d="M12.5 21c0-4 2-7.5 4.5-9.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>' : ""}
+        </svg>
+      </span>
+    `;
+  }
+
+  function renderBasketVisual(eggCount) {
+    const shown = Math.min(eggCount, TOTAL_COOP_HENS);
+    const eggsMarkup = Array.from({ length: shown })
+      .map(
+        () => `
+        <span class="basket-mini-egg">
+          <svg viewBox="0 0 24 30" fill="none">
+            <path d="M12 2C7.5 2 3.5 9.5 3.5 17c0 6 3.7 10.5 8.5 10.5s8.5-4.5 8.5-10.5C20.5 9.5 16.5 2 12 2z" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          </svg>
+        </span>`
+      )
+      .join("");
+    return `
+      <div class="coop-basket-box">
+        <div class="coop-basket-eggs">${eggsMarkup || '<span class="coop-basket-empty">Empty</span>'}</div>
+        <div class="coop-basket-rim"></div>
+      </div>
+    `;
+  }
+
+  function renderCoop() {
+    renderTopbar();
+    const todayKey = getTodayKey();
+    const isToday = coopSelectedDateKey === todayKey;
+    const log = getCoopDayLog(coopSelectedDateKey);
+    const todayTotal = getCoopDayTotal(state.coopLogs[todayKey]);
+    const dayTotal = getCoopDayTotal(log);
+    const boxesLaid = getCoopBoxesLaidCount(log);
+
+    document.getElementById("coop-today-pill").textContent = `${todayTotal} ${todayTotal === 1 ? "Egg" : "Eggs"} Today`;
+    document.getElementById("coop-selected-date-label").textContent = isToday
+      ? `Today — ${formatFriendlyDate(coopSelectedDateKey)}`
+      : formatFriendlyDate(coopSelectedDateKey);
+
+    document.getElementById("coop-jump-today-btn").classList.toggle("hidden", isToday);
+
+    // Week ribbon
+    const weekDays = getCurrentWeekDates();
+    const weekRibbon = document.getElementById("coop-week-ribbon");
+    weekRibbon.innerHTML = weekDays
+      .map((d) => {
+        const dTotal = getCoopDayTotal(state.coopLogs[d.key]);
+        const cls = [
+          "day-pill-btn",
+          d.key === coopSelectedDateKey ? "is-selected" : "",
+          d.key === todayKey ? "is-today" : ""
+        ]
+          .filter(Boolean)
+          .join(" ");
+        return `
+          <button type="button" class="${cls}" data-coop-day-key="${d.key}" role="tab" aria-selected="${d.key === coopSelectedDateKey}">
+            <span class="day-name">${d.shortDay}</span>
+            <span class="day-num">${d.dayNum}</span>
+            <span class="day-count">${dTotal} ${dTotal === 1 ? "egg" : "eggs"}</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    weekRibbon.querySelectorAll("[data-coop-day-key]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        coopSelectedDateKey = btn.dataset.coopDayKey;
+        coopLastAnimatedBox = null;
+        renderCoop();
+      });
+    });
+
+    // Summary card
+    document.getElementById("coop-basket-visual").innerHTML = renderBasketVisual(dayTotal);
+    document.getElementById("coop-summary-badge").textContent = isToday
+      ? "Today's Egg Record"
+      : `${formatFriendlyDate(coopSelectedDateKey)} Record`;
+    document.getElementById("coop-summary-title").textContent = `${dayTotal} ${dayTotal === 1 ? "Egg" : "Eggs"} Laid ${isToday ? "Today" : "on This Day"}`;
+
+    let subMsg = "Tap a box below whenever you find a fresh egg!";
+    if (dayTotal === TOTAL_COOP_HENS) {
+      subMsg = "Full coop! Every single hen laid an egg!";
+    } else if (dayTotal > 0) {
+      subMsg = `Awesome! ${boxesLaid} of 4 boxes laid ${dayTotal === 1 ? "an egg" : "eggs"} (${dayTotal} of ${TOTAL_COOP_HENS} hens).`;
+    }
+    document.getElementById("coop-summary-sub").textContent = subMsg;
+
+    // 4 Box Cards
+    const grid = document.getElementById("coop-boxes-grid");
+    grid.innerHTML = COOP_BOXES.map((box) => {
+      const count = clampCoopCount(log[box.id], box.maxEggs);
+      const isFull = count >= box.maxEggs;
+      const slotsHtml = Array.from({ length: box.maxEggs })
+        .map((_, idx) => renderEggSlotSvg(idx < count, coopLastAnimatedBox === box.id && idx === count - 1))
+        .join("");
+
+      let btnText = "Tap: Laid an Egg!";
+      if (box.maxEggs === 1) {
+        btnText = count === 1 ? "1 Egg Laid! (Tap to Undo)" : "Tap: Laid an Egg!";
+      } else {
+        if (count === 0) btnText = "Tap: Add 1st Egg!";
+        else if (count === 1) btnText = "1 Egg! Tap for 2nd Egg";
+        else btnText = "2 Eggs Laid! (Tap to Reset)";
+      }
+
+      return `
+        <article class="coop-box-card coop-box-${box.color} ${count > 0 ? "has-eggs" : ""}">
+          <div class="coop-box-head">
+            <div>
+              <span class="coop-box-num">${escapeHtml(box.label)}</span>
+              <span class="coop-hen-badge">${box.hens} ${box.hens === 1 ? "Hen" : "Hens"}</span>
+            </div>
+            <strong class="coop-box-score">${count} / ${box.maxEggs}</strong>
+          </div>
+
+          <div class="coop-box-stage">
+            ${renderHenSvg(box.hens)}
+            <div class="coop-egg-slots" aria-label="${count} of ${box.maxEggs} eggs laid">${slotsHtml}</div>
+          </div>
+
+          <div class="coop-box-actions">
+            <button type="button" class="btn coop-tap-btn ${isFull ? "is-full" : count > 0 ? "is-partial" : ""}" data-coop-tap="${box.id}">
+              ${escapeHtml(btnText)}
+            </button>
+            ${
+              box.maxEggs > 1 && count > 0
+                ? `<button type="button" class="btn btn-secondary btn-sm coop-minus-btn" data-coop-minus="${box.id}" aria-label="Remove 1 egg from ${escapeHtml(box.label)}">-1</button>`
+                : ""
+            }
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    coopLastAnimatedBox = null;
+
+    grid.querySelectorAll("[data-coop-tap]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const boxId = btn.dataset.coopTap;
+        const box = COOP_BOXES.find((b) => b.id === boxId);
+        if (!box) return;
+        const cur = clampCoopCount(log[boxId], box.maxEggs);
+        const next = cur >= box.maxEggs ? 0 : cur + 1;
+        log[boxId] = next;
+        log.updatedAt = new Date().toISOString();
+        coopLastAnimatedBox = next > cur ? boxId : null;
+        saveState();
+        renderCoop();
+      });
+    });
+
+    grid.querySelectorAll("[data-coop-minus]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const boxId = btn.dataset.coopMinus;
+        const box = COOP_BOXES.find((b) => b.id === boxId);
+        if (!box) return;
+        const cur = clampCoopCount(log[boxId], box.maxEggs);
+        log[boxId] = Math.max(0, cur - 1);
+        log.updatedAt = new Date().toISOString();
+        coopLastAnimatedBox = null;
+        saveState();
+        renderCoop();
+      });
+    });
+
+    // Weekly Data Record Table
+    let weekTotal = 0;
+    const rowsHtml = weekDays
+      .map((d) => {
+        const dLog = state.coopLogs[d.key] || defaultCoopDayLog();
+        const b1 = clampCoopCount(dLog.box1, 1);
+        const b2 = clampCoopCount(dLog.box2, 1);
+        const b3 = clampCoopCount(dLog.box3, 1);
+        const b4 = clampCoopCount(dLog.box4, 2);
+        const total = b1 + b2 + b3 + b4;
+        weekTotal += total;
+        const rowCls = d.key === todayKey ? "is-today-row" : "";
+        return `
+          <tr class="${rowCls}">
+            <td><strong>${d.shortDay}, ${d.dayNum}</strong>${d.key === todayKey ? ' <span class="coop-today-chip">Today</span>' : ""}</td>
+            <td>${b1 === 1 ? "🥚 1" : "0"}</td>
+            <td>${b2 === 1 ? "🥚 1" : "0"}</td>
+            <td>${b3 === 1 ? "🥚 1" : "0"}</td>
+            <td>${b4 > 0 ? `${"🥚".repeat(b4)} ${b4}` : "0"}</td>
+            <td><strong>${total}</strong></td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    document.getElementById("coop-week-total-pill").textContent = `${weekTotal} ${weekTotal === 1 ? "Egg" : "Eggs"} This Week`;
+    document.getElementById("coop-weekly-record").innerHTML = `
+      <table class="report-table coop-record-table">
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>Box 1 (1 hen)</th>
+            <th>Box 2 (1 hen)</th>
+            <th>Box 3 (1 hen)</th>
+            <th>Box 4 (2 hens)</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+  }
+
   function refreshAllVisible() {
     renderTopbar();
     if (activeView === "home") renderHome();
     else if (activeView === "routines") renderRoutines();
     else if (activeView === "tasks") renderTasksHub();
     else if (activeView === "projects") renderProjectsHub();
+    else if (activeView === "coop") renderCoop();
     else if (activeView === "report") renderReport();
     else if (activeView === "parent") renderParentPanel();
   }
@@ -1709,8 +2035,17 @@
         } else if (dest === "projects") {
           renderProjectsHub();
           showView("projects");
+        } else if (dest === "coop") {
+          renderCoop();
+          showView("coop");
         }
       });
+    });
+
+    document.getElementById("coop-jump-today-btn").addEventListener("click", () => {
+      coopSelectedDateKey = getTodayKey();
+      coopLastAnimatedBox = null;
+      renderCoop();
     });
 
     // Routines events
