@@ -556,14 +556,10 @@
   function renderTopbar() {
     const stats = getOverallStats();
     const name = state.profile.studentName || "Hize";
-    const mascot = (DATA.mascots && DATA.mascots[state.profile.mascot]) || DATA.mascots.explorer;
 
     document.title = `${name}'s Worksheet — Routines, Tasks & Projects`;
     document.getElementById("brand-student-title").textContent = `${name}'s Worksheet`;
     document.getElementById("star-bank-count").textContent = `${stats.totalStars} Stars`;
-    if (mascot && mascot.svg) {
-      document.getElementById("brand-mascot-mark").innerHTML = mascot.svg;
-    }
   }
 
   // ---------- VIEW 1: HOME ----------

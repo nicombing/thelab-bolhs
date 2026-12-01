@@ -123,6 +123,85 @@ textarea {
   border: 0;
 }
 
+.app-shell {
+  position: relative;
+  z-index: 1;
+}
+
+.rocket-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.rocket-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rocket-graphic {
+  position: absolute;
+  opacity: 0.24;
+  filter: drop-shadow(0 8px 18px rgba(79, 109, 245, 0.12));
+}
+
+.rocket-artemis {
+  left: 18px;
+  bottom: 16px;
+  width: 130px;
+  height: auto;
+  animation: rocketFloat 7s ease-in-out infinite;
+}
+
+.rocket-falcon {
+  right: 22px;
+  bottom: 24px;
+  width: 112px;
+  height: auto;
+  animation: rocketFloat 8.5s ease-in-out infinite reverse;
+}
+
+.rocket-orion {
+  right: 7%;
+  top: 112px;
+  width: 132px;
+  height: auto;
+  opacity: 0.2;
+  animation: rocketFloat 9.5s ease-in-out infinite;
+}
+
+.twinkle-a {
+  animation: starTwinkle 3.8s ease-in-out infinite;
+}
+
+.twinkle-b {
+  animation: starTwinkle 5.2s ease-in-out infinite 1s;
+}
+
+@keyframes rocketFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.15);
+  }
+}
+
 .container {
   width: 100%;
   max-width: 1200px;
@@ -435,6 +514,8 @@ textarea {
 
 /* ---------- Home Hero & Pillars ---------- */
 .hero-panel {
+  position: relative;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 1.55fr 1fr;
   gap: 24px;
@@ -444,6 +525,35 @@ textarea {
   padding: 28px;
   box-shadow: var(--shadow-md);
   margin-bottom: 30px;
+}
+
+.hero-copy,
+.hero-mascot-card {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-rocket-watermark {
+  position: absolute;
+  left: 44%;
+  top: 6px;
+  width: 148px;
+  height: 148px;
+  opacity: 0.28;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.eyebrow-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.eyebrow-rocket-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
 }
 
 .hero-copy h1 {
@@ -2738,7 +2848,12 @@ textarea {
   .anim-float-slow,
   .anim-rain,
   .anim-wing-flap,
-  .egg-pop {
+  .egg-pop,
+  .rocket-artemis,
+  .rocket-falcon,
+  .rocket-orion,
+  .twinkle-a,
+  .twinkle-b {
     animation: none !important;
   }
 }
@@ -3046,6 +3161,27 @@ textarea {
 }
 
 @media (max-width: 760px) {
+  .rocket-artemis {
+    width: 74px;
+    left: 4px;
+    bottom: 6px;
+    opacity: 0.14;
+  }
+
+  .rocket-falcon {
+    width: 64px;
+    right: 6px;
+    bottom: 8px;
+    opacity: 0.14;
+  }
+
+  .rocket-orion {
+    width: 82px;
+    right: 4%;
+    top: 86px;
+    opacity: 0.12;
+  }
+
   .coop-summary-card {
     flex-direction: column;
     align-items: flex-start;

@@ -11,15 +11,110 @@
   <link rel="stylesheet" href="/grade2/styles.css">
 </head>
 <body>
+  <!-- Decorative Rocket Theme Backdrop: Artemis SLS, Orion & Falcon 9 -->
+  <div class="rocket-backdrop no-print" aria-hidden="true">
+    <!-- Subtle Starfield & Orbital Arcs -->
+    <svg class="rocket-stars" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice">
+      <path d="M-40 690 C 260 490, 620 430, 1480 180" stroke="#7c3aed" stroke-width="2" stroke-dasharray="8 10" opacity="0.16"/>
+      <path d="M120 880 C 480 650, 920 560, 1490 420" stroke="#4f6df5" stroke-width="1.8" stroke-dasharray="6 10" opacity="0.14"/>
+      <circle cx="150" cy="140" r="3" fill="#f59e0b" class="twinkle-a"/>
+      <circle cx="310" cy="95" r="2.2" fill="#4f6df5" class="twinkle-b"/>
+      <circle cx="620" cy="70" r="2.5" fill="#7c3aed" class="twinkle-a"/>
+      <circle cx="1090" cy="110" r="3" fill="#f59e0b" class="twinkle-b"/>
+      <circle cx="1290" cy="190" r="2.5" fill="#4f6df5" class="twinkle-a"/>
+      <circle cx="1180" cy="480" r="2.2" fill="#ec4899" class="twinkle-b"/>
+      <circle cx="230" cy="520" r="2.5" fill="#0d9488" class="twinkle-a"/>
+      <path d="M970 140 l3 7 7 3 -7 3 -3 7 -3-7 -7-3 7-3z" fill="#f59e0b" opacity="0.55" class="twinkle-a"/>
+      <path d="M440 220 l2.5 5.5 5.5 2.5 -5.5 2.5 -2.5 5.5 -2.5-5.5 -5.5-2.5 5.5-2.5z" fill="#7c3aed" opacity="0.45" class="twinkle-b"/>
+    </svg>
+
+    <!-- Artemis SLS + Orion (Left) -->
+    <svg class="rocket-graphic rocket-artemis" viewBox="0 0 180 420" fill="none">
+      <!-- Launch Exhaust Plume -->
+      <path d="M72 344 C64 375, 76 402, 90 416 C104 402, 116 375, 108 344 Z" fill="#fdba74" opacity="0.65"/>
+      <path d="M80 344 C76 368, 83 388, 90 398 C97 388, 104 368, 100 344 Z" fill="#fef08a" opacity="0.85"/>
+      <!-- Left Solid Rocket Booster (SRB) -->
+      <path d="M48 164 L57 140 L66 164 V334 H48 Z" fill="#f8fafc" stroke="#64748b" stroke-width="2.4"/>
+      <rect x="48" y="196" width="18" height="7" fill="#1e293b"/>
+      <rect x="48" y="290" width="18" height="7" fill="#1e293b"/>
+      <path d="M46 334 H68 L64 346 H50 Z" fill="#475569"/>
+      <!-- Right Solid Rocket Booster (SRB) -->
+      <path d="M114 164 L123 140 L132 164 V334 H114 Z" fill="#f8fafc" stroke="#64748b" stroke-width="2.4"/>
+      <rect x="114" y="196" width="18" height="7" fill="#1e293b"/>
+      <rect x="114" y="290" width="18" height="7" fill="#1e293b"/>
+      <path d="M112 334 H134 L130 346 H116 Z" fill="#475569"/>
+      <!-- SLS Orange Core Stage -->
+      <rect x="70" y="132" width="40" height="202" rx="4" fill="#ea580c" stroke="#9a3412" stroke-width="2.4"/>
+      <rect x="70" y="132" width="40" height="24" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+      <rect x="70" y="176" width="40" height="8" fill="#1e293b" opacity="0.85"/>
+      <rect x="70" y="302" width="40" height="10" fill="#9a3412" opacity="0.65"/>
+      <!-- Core Engine Nozzles -->
+      <path d="M74 334 H86 L84 345 H76 Z" fill="#475569"/>
+      <path d="M94 334 H106 L104 345 H96 Z" fill="#475569"/>
+      <!-- Upper Stage + Orion Spacecraft + Launch Abort Tower -->
+      <path d="M74 132 L78 96 H102 L106 132 Z" fill="#f8fafc" stroke="#64748b" stroke-width="2.2"/>
+      <path d="M76 96 L84 68 H96 L104 96 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2.2"/>
+      <!-- Orion Window -->
+      <circle cx="90" cy="84" r="4" fill="#38bdf8" stroke="#1e293b" stroke-width="1.6"/>
+      <!-- Launch Abort System Tower -->
+      <path d="M87 68 L90 22 L93 68 Z" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+      <line x1="90" y1="12" x2="90" y2="24" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+
+    <!-- Falcon 9 Rocket (Right) -->
+    <svg class="rocket-graphic rocket-falcon" viewBox="0 0 150 400" fill="none">
+      <!-- Thrust Glow -->
+      <path d="M62 326 C56 358, 66 382, 75 394 C84 382, 94 358, 88 326 Z" fill="#93c5fd" opacity="0.6"/>
+      <path d="M68 326 C65 348, 70 366, 75 376 C80 366, 85 348, 82 326 Z" fill="#e0f2fe" opacity="0.9"/>
+      <!-- Payload Fairing -->
+      <path d="M60 88 C60 52, 70 26, 75 20 C80 26, 90 52, 90 88 Z" fill="#ffffff" stroke="#475569" stroke-width="2.4"/>
+      <line x1="75" y1="22" x2="75" y2="88" stroke="#cbd5e1" stroke-width="1.5"/>
+      <!-- Second Stage -->
+      <rect x="62" y="88" width="26" height="42" fill="#f8fafc" stroke="#475569" stroke-width="2.2"/>
+      <!-- Black Interstage & Grid Fins -->
+      <rect x="62" y="130" width="26" height="22" fill="#1e293b"/>
+      <rect x="52" y="134" width="10" height="7" rx="1.5" fill="#334155"/>
+      <rect x="88" y="134" width="10" height="7" rx="1.5" fill="#334155"/>
+      <!-- First Stage Booster -->
+      <rect x="62" y="152" width="26" height="164" fill="#ffffff" stroke="#475569" stroke-width="2.4"/>
+      <!-- Vertical Stripe Accent -->
+      <rect x="72" y="168" width="6" height="90" rx="3" fill="#4f6df5" opacity="0.75"/>
+      <!-- Folded Landing Legs -->
+      <path d="M62 276 L54 316 H62 Z" fill="#1e293b"/>
+      <path d="M88 276 L96 316 H88 Z" fill="#1e293b"/>
+      <!-- Engine Bell -->
+      <path d="M64 316 H86 L83 328 H67 Z" fill="#334155"/>
+    </svg>
+
+    <!-- Orion Capsule & Solar Wings (Upper Right) -->
+    <svg class="rocket-graphic rocket-orion" viewBox="0 0 180 120" fill="none">
+      <!-- 4 Solar Array Wings -->
+      <rect x="12" y="34" width="46" height="12" rx="3" transform="rotate(-14 12 34)" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2"/>
+      <rect x="12" y="70" width="46" height="12" rx="3" transform="rotate(14 12 70)" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2"/>
+      <rect x="122" y="23" width="46" height="12" rx="3" transform="rotate(14 122 23)" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2"/>
+      <rect x="122" y="81" width="46" height="12" rx="3" transform="rotate(-14 122 81)" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2"/>
+      <!-- Service Module -->
+      <rect x="64" y="42" width="38" height="36" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="2.2"/>
+      <!-- Orion Crew Capsule Cone -->
+      <path d="M102 40 L132 52 V68 L102 80 Z" fill="#ffffff" stroke="#475569" stroke-width="2.2"/>
+      <circle cx="114" cy="60" r="4" fill="#38bdf8" stroke="#1e293b" stroke-width="1.5"/>
+      <!-- Thruster -->
+      <path d="M64 52 L54 48 V72 L64 68 Z" fill="#64748b"/>
+    </svg>
+  </div>
+
   <div class="app-shell">
     <!-- Top Sticky Bar -->
     <header class="topbar no-print">
       <div class="container topbar-inner">
         <button type="button" id="brand-home-btn" class="brand" aria-label="Go to Home">
           <span class="brand-mark" id="brand-mascot-mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 6.5A2.5 2.5 0 0 1 7.5 4H14a4 4 0 0 1 2 4v18a3 3 0 0 0-3-3H7.5A2.5 2.5 0 0 1 5 20.5v-14Z"/>
-              <path d="M27 6.5A2.5 2.5 0 0 0 24.5 4H18a4 4 0 0 0-2 4v18a3 3 0 0 1 3-3h5.5A2.5 2.5 0 0 0 27 20.5v-14Z"/>
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 4c4.2 3.2 6.5 8 6.5 13.5 0 2-.4 3.8-1 5.5h-11c-.6-1.7-1-3.5-1-5.5C9.5 12 11.8 7.2 16 4z"/>
+              <path d="M10.5 18.5L6 21.5v4l4.5-2"/>
+              <path d="M21.5 18.5L26 21.5v4l-4.5-2"/>
+              <circle cx="16" cy="13.5" r="2.3"/>
+              <path d="M13.5 23l2.5 5 2.5-5"/>
             </svg>
           </span>
           <span class="brand-text">
@@ -69,9 +164,24 @@
       <!-- VIEW 1: PERSONALIZED HOME HUB -->
       <section id="home-view" class="home-view container">
         <div class="hero-panel">
+          <svg class="hero-rocket-watermark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <path d="M20 135 C55 110, 95 75, 132 32" stroke="#4f6df5" stroke-width="2.2" stroke-dasharray="5 6" opacity="0.35"/>
+            <g transform="translate(92, 16) rotate(38 24 24)">
+              <path d="M24 2c7 6 11 15 11 25 0 4-.7 7.5-2 11H15c-1.3-3.5-2-7-2-11C13 17 17 8 24 2z" fill="#e5ecff" stroke="#4f6df5" stroke-width="2.4"/>
+              <path d="M13 28l-7 6v7l7-3" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+              <path d="M35 28l7 6v7l-7-3" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+              <circle cx="24" cy="19" r="4" fill="#38bdf8" stroke="#4f6df5" stroke-width="2"/>
+              <path d="M19 38l5 10 5-10" fill="#fb923c" stroke="#ea580c" stroke-width="2"/>
+            </g>
+          </svg>
           <div class="hero-copy">
             <div class="eyebrow">
-              <span class="eyebrow-badge" id="home-grade-badge">Hize's Worksheet • Grade 2</span>
+              <span class="eyebrow-badge" id="home-grade-badge">
+                <svg class="eyebrow-rocket-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path d="M10 2c2.8 2.2 4.3 5.3 4.3 9 0 1.4-.3 2.6-.7 3.7H6.4c-.4-1.1-.7-2.3-.7-3.7 0-3.7 1.5-6.8 4.3-9zm-4.5 9.8L3 13.7v2.6l2.5-1.3v-3.2zm9 0v3.2l2.5 1.3v-2.6l-2.5-1.9zM8.3 15.5l1.7 3 1.7-3H8.3z"/>
+                </svg>
+                Hize's Rocket Mission • Grade 2
+              </span>
               <span class="eyebrow-meta" id="home-date-label">Today</span>
             </div>
             <h1 id="home-greeting-title">Hi, Hize! Ready for Today?</h1>
@@ -174,9 +284,11 @@
             <div class="pillar-card-top">
               <span class="pillar-icon-wrap" aria-hidden="true">
                 <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 36l6-22 18 6-6 22-18-6z"/>
-                  <circle cx="24" cy="24" r="4"/>
-                  <path d="M29 10l4-4 5 5-4 4"/>
+                  <path d="M24 7c6.5 4.8 10 12 10 20.5 0 3-.6 5.8-1.6 8.5H15.6c-1-2.7-1.6-5.5-1.6-8.5C14 19 17.5 11.8 24 7z"/>
+                  <path d="M14.5 27.5L8 32v6l6.5-3"/>
+                  <path d="M33.5 27.5L40 32v6l-6.5-3"/>
+                  <circle cx="24" cy="21" r="3.5"/>
+                  <path d="M20 36l4 7 4-7"/>
                 </svg>
               </span>
               <span class="pillar-tag tag-emerald">Step-by-Step Builds</span>
