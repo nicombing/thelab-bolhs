@@ -82,7 +82,7 @@ window.IPS8_DATA = {
       readTime: "6 menit baca",
       summary: "Modul Bacaan Mandiri: Pengertian mobilitas sosial, bentuk vertikal & horizontal, saluran mobilitas, dampak positif, serta faktor pendorong & penghambat.",
       heroImage: {
-        src: "assets/mobilitas-sosial.jpg",
+        src: "/Grade%208%20-%20Social%20Studies/assets/mobilitas-sosial.jpg",
         alt: "Ilustrasi Mobilitas Sosial: Social Climbing, Social Sinking, dan Mobilitas Horizontal",
         caption: "Ilustrasi Visual: Tiga arah mobilitas sosial — Vertikal Naik (Social Climbing), Vertikal Turun (Social Sinking), dan Mobilitas Horizontal pada lapisan yang sederajat."
       },
@@ -192,7 +192,7 @@ window.IPS8_DATA = {
       readTime: "8 menit baca",
       summary: "Modul Bacaan Mandiri: Politik Etis, organisasi modern & Sumpah Pemuda 1928, perjuangan masa pendudukan Jepang, detik-detik Proklamasi 1945, dan Key Takeaways PAS.",
       heroImage: {
-        src: "assets/proklamasi-1945.jpg",
+        src: "/Grade%208%20-%20Social%20Studies/assets/proklamasi-1945.jpg",
         alt: "Ilustrasi Kesadaran Nasional hingga Proklamasi Kemerdekaan Indonesia 1945",
         caption: "Ilustrasi Visual: Dari kebangkitan kaum terpelajar dan persatuan pemuda menuju pembacaan Proklamasi Kemerdekaan 17 Agustus 1945."
       },
