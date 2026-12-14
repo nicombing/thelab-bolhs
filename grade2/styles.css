@@ -570,7 +570,7 @@ textarea {
 
 .hero-stats-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -604,6 +604,11 @@ textarea {
 .hero-stats-grid .stat-box:nth-child(5) {
   background: var(--bg-tint-peach);
   border-color: var(--accent-peach-border);
+}
+
+.hero-stats-grid .stat-box:nth-child(6) {
+  background: var(--bg-tint-lavender);
+  border-color: var(--accent-lavender-border);
 }
 
 .stat-label {
@@ -2831,13 +2836,16 @@ textarea {
 
   .pillar-nav {
     width: 100%;
+    flex-wrap: wrap;
     justify-content: space-between;
+    gap: 4px;
   }
 
   .nav-tab {
-    flex: 1;
-    padding: 6px 8px;
-    font-size: 0.85rem;
+    flex: 1 1 30%;
+    padding: 6px 6px;
+    font-size: 0.82rem;
+    text-align: center;
   }
 }
 
@@ -3197,6 +3205,262 @@ textarea {
   .coop-boxes-grid {
     grid-template-columns: 1fr;
   }
+
+  .camp-reflection-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* ---------- ASTRONAUT TRAINING CAMP (DEC 21 - JAN 5) ---------- */
+
+.pillar-camp {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 65%, #fdf2f8 100%);
+  border-color: var(--accent-lavender-border);
+}
+
+.pillar-camp .pillar-icon-wrap {
+  background: var(--accent-lavender-soft);
+  color: var(--accent-lavender);
+  border-color: var(--accent-lavender-border);
+}
+
+.tag-lavender {
+  background: var(--accent-lavender-soft);
+  color: var(--accent-lavender);
+  border: 1px solid var(--accent-lavender-border);
+}
+
+.tag-sky {
+  background: var(--bg-tint-sky);
+  color: #0284c7;
+  border: 1px solid #93c5fd;
+}
+
+.tag-rose {
+  background: var(--accent-rose-soft);
+  color: var(--accent-rose);
+  border: 1px solid var(--accent-rose-border);
+}
+
+.tag-emerald {
+  background: var(--accent-emerald-soft);
+  color: var(--accent-emerald);
+  border: 1px solid var(--accent-emerald-border);
+}
+
+.fill-lavender {
+  background: linear-gradient(90deg, #8b5cf6, #ec4899);
+}
+
+.fill-sky {
+  background: linear-gradient(90deg, #38bdf8, #4f6df5);
+}
+
+.fill-rose {
+  background: linear-gradient(90deg, #f472b6, #db2777);
+}
+
+.camp-total-pill {
+  background: var(--accent-lavender-soft);
+  color: var(--accent-lavender);
+  border-color: var(--accent-lavender-border);
+}
+
+.camp-skills-card {
+  background: var(--bg-surface);
+  border: 2px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.camp-skills-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.camp-skills-head h2 {
+  margin: 6px 0 0;
+}
+
+.camp-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.camp-skill-badge {
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+
+.camp-skill-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+}
+
+.camp-skill-top span {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.camp-skill-desc {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.camp-days-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.camp-day-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-soft);
+  background: var(--bg-surface);
+  cursor: pointer;
+  transition: transform 150ms var(--ease-out), border-color 150ms var(--ease-out), background 150ms var(--ease-out);
+}
+
+.camp-day-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-lavender-border);
+}
+
+.camp-day-pill.is-selected {
+  background: var(--accent-lavender-soft);
+  border-color: var(--accent-lavender);
+}
+
+.camp-day-pill.is-complete {
+  background: var(--bg-tint-emerald);
+  border-color: var(--accent-emerald-border);
+}
+
+.camp-day-pill.is-today {
+  box-shadow: 0 0 0 2px var(--accent-amber);
+}
+
+.camp-day-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.camp-day-date {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.camp-day-score {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-lavender);
+}
+
+.camp-day-pill.is-complete .camp-day-score {
+  color: var(--accent-emerald);
+}
+
+.camp-day-card {
+  background: var(--bg-surface);
+  border: 2px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.camp-day-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.camp-day-card-head h2 {
+  margin: 6px 0 0;
+}
+
+.camp-missions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.camp-mission-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-soft);
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 160ms var(--ease-out), background 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+.camp-mission-btn:hover {
+  border-color: var(--accent-lavender-border);
+  transform: translateY(-1px);
+}
+
+.camp-mission-btn.is-checked {
+  background: var(--bg-tint-emerald);
+  border-color: var(--accent-emerald-border);
+}
+
+.camp-mission-body {
+  flex: 1;
+}
+
+.camp-mission-body p {
+  margin: 6px 0 0;
+  font-size: 1rem;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.camp-reflection-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1.5px dashed var(--border-soft);
+}
+
+.camp-coach-btn {
+  min-height: 46px;
+  white-space: nowrap;
 }
 
 @media print {

@@ -673,5 +673,146 @@ window.G2_DATA = {
         ]
       }
     }
+  ],
+
+  campCategories: [
+    { id: "eq", label: "Mentally Strong (EQ)", short: "EQ", color: "lavender", desc: "Name feelings, breathe calmly, bounce back from mistakes." },
+    { id: "esteem", label: "Self-Esteem", short: "Self-Esteem", color: "amber", desc: "Smile, make eye contact, and shine in the community." },
+    { id: "patience", label: "Patience", short: "Patience", color: "teal", desc: "Wait your turn calmly and do neat, unhurried work." },
+    { id: "speaking", label: "Public Speaking", short: "Speaking", color: "sky", desc: "Speak loudly, clearly, and proudly to others." },
+    { id: "appreciate", label: "Appreciation", short: "Praise Others", color: "rose", desc: "Notice and praise someone else's effort or kindness." },
+    { id: "brave", label: "Brave (Confidence)", short: "Brave", color: "peach", desc: "Stand tall, try new things, and speak up first." },
+    { id: "physical", label: "Physical & Taekwondo", short: "Physical", color: "emerald", desc: "Grow tall, move agilely, and practice Taekwondo." }
+  ],
+
+  campDays: [
+    {
+      day: 1, dateKey: "2026-12-21", label: "Dec 21", title: "Day 1: Launchpad Check-In",
+      missions: [
+        { id: "d1-m1", cat: "brave", text: "Stand tall like a rocket! Introduce yourself with a big smile and eye contact to 1 neighbor or family friend." },
+        { id: "d1-m2", cat: "eq", text: "Name 2 feelings you had today ('I felt ___ when ___') and practice 3 slow rocket breaths." },
+        { id: "d1-m3", cat: "physical", text: "Tall Stretch & TKD: 20-sec tip-toe sky reach (3x), 15 jumping jacks, and 10 clean front kicks (Ap Chagi)." }
+      ]
+    },
+    {
+      day: 2, dateKey: "2026-12-22", label: "Dec 22", title: "Day 2: Kind Booster Voice",
+      missions: [
+        { id: "d2-m1", cat: "appreciate", text: "Praise Ayah or Ibu for something specific they did today (example: 'Thank you for cooking yummy food!')." },
+        { id: "d2-m2", cat: "speaking", text: "Read 1 short paragraph out loud in a loud, clear astronaut voice so everyone across the room can hear." },
+        { id: "d2-m3", cat: "physical", text: "Agility & Height: Hop on 1 foot 10x each leg, 20-sec hanging/sky stretch (3x), and 1 round of Poomsae." }
+      ]
+    },
+    {
+      day: 3, dateKey: "2026-12-23", label: "Dec 23", title: "Day 3: Steady Orbit Patience",
+      missions: [
+        { id: "d3-m1", cat: "patience", text: "Wait your turn calmly today without interrupting while someone else is talking or playing." },
+        { id: "d3-m2", cat: "esteem", text: "Say 'Good morning!' or 'Hello!' first when you see someone in your neighborhood or community." },
+        { id: "d3-m3", cat: "physical", text: "TKD Speed Drill: 20 high knees, 10 side kicks (Yeop Chagi) each side, and 30-sec Cobra stretch." }
+      ]
+    },
+    {
+      day: 4, dateKey: "2026-12-24", label: "Dec 24", title: "Day 4: Calm Commander EQ",
+      missions: [
+        { id: "d4-m1", cat: "eq", text: "If something feels hard or frustrating today, pause, count 1-2-3-4-5, and try again without getting upset." },
+        { id: "d4-m2", cat: "speaking", text: "Give a 30-second mini-talk at the dinner table: 'My favorite animal or rocket fact is...'" },
+        { id: "d4-m3", cat: "physical", text: "Jump & Stretch: 20 frog jumps for strong legs, 20-sec wall height stretch, and 10 TKD middle punches." }
+      ]
+    },
+    {
+      day: 5, dateKey: "2026-12-25", label: "Dec 25", title: "Day 5: Joyful Appreciation",
+      missions: [
+        { id: "d5-m1", cat: "appreciate", text: "Give 2 genuine compliments today—one to Adik/family and one to a friend or relative." },
+        { id: "d5-m2", cat: "esteem", text: "Join a group conversation or game without hiding behind Ayah or Ibu—stand beside them with a smile!" },
+        { id: "d5-m3", cat: "physical", text: "Agile Footwork: Side-shuffle between 2 pillows 10x, 15 star jumps, and hold a TKD ready stance (Joonbi) for 30 sec." }
+      ]
+    },
+    {
+      day: 6, dateKey: "2026-12-26", label: "Dec 26", title: "Day 6: Brave Explorer Step",
+      missions: [
+        { id: "d6-m1", cat: "brave", text: "Do 1 brave thing today: order your own food/drink, ask a question to an adult, or try something new!" },
+        { id: "d6-m2", cat: "patience", text: "Do one slow, careful activity (drawing, Lego, or writing) for 15 minutes without rushing." },
+        { id: "d6-m3", cat: "physical", text: "Height & Core: 20-sec bridge/superman stretch (3x), 10 squats, and 10 turning kicks (Dollyo Chagi)." }
+      ]
+    },
+    {
+      day: 7, dateKey: "2026-12-27", label: "Dec 27", title: "Day 7: One-Minute Stage",
+      missions: [
+        { id: "d7-m1", cat: "speaking", text: "Stand in front of your family and tell a 1-minute story with hand gestures and a proud voice." },
+        { id: "d7-m2", cat: "eq", text: "Notice when someone else looks tired or sad, and ask: 'Are you okay? Can I help?'" },
+        { id: "d7-m3", cat: "physical", text: "Poomsae Power: Practice your Taekwondo Poomsae 2x with loud Kihap, plus 20-sec tall sky reach!" }
+      ]
+    },
+    {
+      day: 8, dateKey: "2026-12-28", label: "Dec 28", title: "Day 8: Community Star",
+      missions: [
+        { id: "d8-m1", cat: "esteem", text: "Make eye contact and say 'Thank you!' clearly to a helper, neighbor, or shopkeeper today." },
+        { id: "d8-m2", cat: "appreciate", text: "Tell someone in your house 1 reason you are proud of them today." },
+        { id: "d8-m3", cat: "physical", text: "Agility Ladder / Line Hops: 20 fast zig-zag hops over a line, 15 jumping jacks, and 10 front kicks." }
+      ]
+    },
+    {
+      day: 9, dateKey: "2026-12-29", label: "Dec 29", title: "Day 9: Cool-Headed Hero",
+      missions: [
+        { id: "d9-m1", cat: "eq", text: "When you lose a game or make a mistake today, smile and say 'Good game! I'll try again!'" },
+        { id: "d9-m2", cat: "patience", text: "Wait 3 full minutes quietly before asking for something when Ayah or Ibu is busy." },
+        { id: "d9-m3", cat: "physical", text: "Tall Posture & TKD: Walk 10 steps balancing a soft book on your head, then 10 blocks + 10 kicks!" }
+      ]
+    },
+    {
+      day: 10, dateKey: "2026-12-30", label: "Dec 30", title: "Day 10: Loud & Proud Presenter",
+      missions: [
+        { id: "d10-m1", cat: "speaking", text: "Explain something you learned (from a book, guitar, or chicken coop!) to Ayah & Ibu for 1 minute." },
+        { id: "d10-m2", cat: "brave", text: "Volunteer to go FIRST in a family game, reading turn, or chore today." },
+        { id: "d10-m3", cat: "physical", text: "Agile Rocket: 20 mountain climbers, 20-sec hanging/tip-toe stretch (3x), and 15-sec horse-riding stance." }
+      ]
+    },
+    {
+      day: 11, dateKey: "2026-12-31", label: "Dec 31", title: "Day 11: Year-End Gratitude",
+      missions: [
+        { id: "d11-m1", cat: "appreciate", text: "Thank Ayah, Ibu, and Adik for 1 special memory from this year!" },
+        { id: "d11-m2", cat: "esteem", text: "Say 3 good things about yourself out loud ('I am brave, I am kind, I am growing stronger!')." },
+        { id: "d11-m3", cat: "physical", text: "TKD Year-End Blast: 10 front kicks, 10 turning kicks, 20 jumping jacks, and 30-sec tall stretch." }
+      ]
+    },
+    {
+      day: 12, dateKey: "2027-01-01", label: "Jan 1", title: "Day 12: New Year Launch!",
+      missions: [
+        { id: "d12-m1", cat: "brave", text: "Share 1 big New Year goal out loud with your family in a strong, confident voice." },
+        { id: "d12-m2", cat: "patience", text: "Eat one meal slowly and mindfully today, chewing well and chatting nicely." },
+        { id: "d12-m3", cat: "physical", text: "Height & Bounce: 30 jump-rope bounces (or imaginary rope), 20-sec tall reach, and 1 Poomsae run." }
+      ]
+    },
+    {
+      day: 13, dateKey: "2027-01-02", label: "Jan 2", title: "Day 13: Friendly Neighbor",
+      missions: [
+        { id: "d13-m1", cat: "esteem", text: "Start a friendly chat with a neighbor, cousin, or community friend ('Hi! How are you?')." },
+        { id: "d13-m2", cat: "eq", text: "Write or tell 1 way you stayed calm and strong when things didn't go your way today." },
+        { id: "d13-m3", cat: "physical", text: "Agility & Balance: Stand on 1 leg in TKD crane/kick hold for 10 sec each side, plus 15 frog jumps." }
+      ]
+    },
+    {
+      day: 14, dateKey: "2027-01-03", label: "Jan 3", title: "Day 14: Praise Champion",
+      missions: [
+        { id: "d14-m1", cat: "appreciate", text: "Spot someone doing a good job today and praise them right away ('Wow, you did that so well!')." },
+        { id: "d14-m2", cat: "speaking", text: "Perform a 1-minute Show & Tell (pick any toy, drawing, or guitar chord) with clear eye contact." },
+        { id: "d14-m3", cat: "physical", text: "TKD Combo: 10x (Block + Punch + Front Kick) each side, plus 20-sec wall sky stretch (3x)." }
+      ]
+    },
+    {
+      day: 15, dateKey: "2027-01-04", label: "Jan 4", title: "Day 15: Patience & Courage",
+      missions: [
+        { id: "d15-m1", cat: "patience", text: "Wait calmly in a line or for your turn today without complaining once." },
+        { id: "d15-m2", cat: "brave", text: "Ask a clear question out loud in front of 3+ people (family or community)." },
+        { id: "d15-m3", cat: "physical", text: "Speed & Height: 3x 10-meter shuttle sprints (or fast room-to-room), 20-sec tall stretch, and Poomsae." }
+      ]
+    },
+    {
+      day: 16, dateKey: "2027-01-05", label: "Jan 5", title: "Day 16: Camp Commander Finale!",
+      missions: [
+        { id: "d16-m1", cat: "speaking", text: "Graduation Speech: Stand tall in front of family and share the 3 best things you learned in Camp!" },
+        { id: "d16-m2", cat: "appreciate", text: "Give a big thank-you hug and praise to Ayah & Ibu for cheering you on all 16 days!" },
+        { id: "d16-m3", cat: "physical", text: "Final TKD Showcase: Perform your best Poomsae + 10 high kicks + 20-sec rocket sky stretch!" }
+      ]
+    }
   ]
 };

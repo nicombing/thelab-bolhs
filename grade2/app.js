@@ -18,6 +18,8 @@
   const TASKS = DATA.tasks || [];
   const PROJECTS = DATA.projects || [];
   const ROUTINE_GROUPS = DATA.routineGroups || [];
+  const CAMP_CATEGORIES = DATA.campCategories || [];
+  const CAMP_DAYS = DATA.campDays || [];
   const COOP_BOXES = [
     { id: "box1", label: "Box 1", hens: 1, maxEggs: 1, color: "amber" },
     { id: "box2", label: "Box 2", hens: 1, maxEggs: 1, color: "teal" },
@@ -30,6 +32,7 @@
   let selectedDateKey = getTodayKey();
   let coopSelectedDateKey = getTodayKey();
   let coopLastAnimatedBox = null;
+  let campSelectedDateKey = getInitialCampDateKey();
   let currentTaskId = null;
   let currentProjectId = null;
   let activeTaskFilter = "all";
@@ -51,6 +54,13 @@
 
   function getTodayKey() {
     return toDateKey(new Date());
+  }
+
+  function getInitialCampDateKey() {
+    const today = getTodayKey();
+    const match = CAMP_DAYS.find((d) => d.dateKey === today);
+    if (match) return match.dateKey;
+    return CAMP_DAYS.length ? CAMP_DAYS[0].dateKey : "2026-12-21";
   }
 
   function parseDateKey(key) {
@@ -159,6 +169,14 @@
     };
   }
 
+  function defaultCampDayLog() {
+    return {
+      doneIds: [],
+      reflection: "",
+      coachChecked: false
+    };
+  }
+
   function clampCoopCount(val, maxEggs) {
     const n = Number(val);
     if (!Number.isFinite(n) || n <= 0) return 0;
@@ -181,6 +199,7 @@
       routines: (DATA.defaultRoutines || []).map((r) => Object.assign({}, r)),
       routineLogs: {},
       coopLogs: {},
+      campLogs: {},
       tasks: tasksMap,
       projects: projectsMap,
       feedback: {},
@@ -238,6 +257,18 @@
             box3: clampCoopCount(entry.box3, 1),
             box4: clampCoopCount(entry.box4, 2),
             updatedAt: entry.updatedAt || null
+          };
+        }
+      });
+    }
+    if (raw.campLogs && typeof raw.campLogs === "object") {
+      Object.keys(raw.campLogs).forEach((dateKey) => {
+        const entry = raw.campLogs[dateKey];
+        if (entry && typeof entry === "object") {
+          base.campLogs[dateKey] = {
+            doneIds: Array.isArray(entry.doneIds) ? entry.doneIds.map(String) : [],
+            reflection: String(entry.reflection || ""),
+            coachChecked: Boolean(entry.coachChecked)
           };
         }
       });
@@ -307,6 +338,45 @@
   function getCoopBoxesLaidCount(log) {
     if (!log) return 0;
     return COOP_BOXES.filter((b) => clampCoopCount(log[b.id], b.maxEggs) > 0).length;
+  }
+
+  function getCampDayLog(dateKey) {
+    if (!state.campLogs[dateKey]) {
+      state.campLogs[dateKey] = defaultCampDayLog();
+    }
+    return state.campLogs[dateKey];
+  }
+
+  function getCampProgress() {
+    let totalMissions = 0;
+    let doneMissions = 0;
+    let doneDays = 0;
+    const catTotals = {};
+    const catDone = {};
+    CAMP_CATEGORIES.forEach((c) => {
+      catTotals[c.id] = 0;
+      catDone[c.id] = 0;
+    });
+
+    CAMP_DAYS.forEach((dayObj) => {
+      const log = state.campLogs[dayObj.dateKey] || defaultCampDayLog();
+      const doneSet = new Set(log.doneIds || []);
+      let dayDoneCount = 0;
+      dayObj.missions.forEach((m) => {
+        totalMissions += 1;
+        if (catTotals[m.cat] !== undefined) catTotals[m.cat] += 1;
+        if (doneSet.has(m.id)) {
+          doneMissions += 1;
+          dayDoneCount += 1;
+          if (catDone[m.cat] !== undefined) catDone[m.cat] += 1;
+        }
+      });
+      if (dayObj.missions.length > 0 && dayDoneCount === dayObj.missions.length) {
+        doneDays += 1;
+      }
+    });
+
+    return { totalMissions, doneMissions, doneDays, totalDays: CAMP_DAYS.length, catTotals, catDone };
   }
 
   function getActiveRoutines() {
@@ -497,6 +567,9 @@
     const todayEggs = getCoopDayTotal(todayCoopLog);
     const todayCoopBoxes = getCoopBoxesLaidCount(todayCoopLog);
 
+    const campProgress = getCampProgress();
+    totalStars += campProgress.doneMissions;
+
     let rank = "Curious Sprout";
     if (totalStars >= 60) rank = "Grade 2 Champion";
     else if (totalStars >= 40) rank = "Super Explorer";
@@ -512,6 +585,8 @@
       totalProjectSteps,
       todayEggs,
       todayCoopBoxes,
+      campDoneMissions: campProgress.doneMissions,
+      campTotalMissions: campProgress.totalMissions,
       totalStars,
       rank,
       streak: getRoutineStreak()
@@ -528,6 +603,7 @@
     "projects",
     "project-detail",
     "coop",
+    "camp",
     "report",
     "parent"
   ];
@@ -583,6 +659,10 @@
     if (homeCoopStat) {
       homeCoopStat.textContent = `${stats.todayEggs} ${stats.todayEggs === 1 ? "egg" : "eggs"}`;
     }
+    const homeCampStat = document.getElementById("home-camp-stat");
+    if (homeCampStat) {
+      homeCampStat.textContent = `${stats.campDoneMissions} / ${stats.campTotalMissions}`;
+    }
 
     document.getElementById("home-mascot-svg").innerHTML = mascot.svg;
     document.getElementById("home-mascot-name").textContent = mascot.name;
@@ -593,6 +673,7 @@
     const tPct = stats.totalTasks ? Math.round((stats.tasksDone / stats.totalTasks) * 100) : 0;
     const pPct = stats.totalProjectSteps ? Math.round((stats.doneProjectSteps / stats.totalProjectSteps) * 100) : 0;
     const cPct = TOTAL_COOP_HENS ? Math.round((stats.todayEggs / TOTAL_COOP_HENS) * 100) : 0;
+    const campPct = stats.campTotalMissions ? Math.round((stats.campDoneMissions / stats.campTotalMissions) * 100) : 0;
 
     document.getElementById("pillar-routines-label").textContent = `${stats.todayChecked} of ${stats.totalRoutines} done today`;
     document.getElementById("pillar-routines-pct").textContent = `${rPct}%`;
@@ -611,6 +692,13 @@
       coopLabel.textContent = `${stats.todayEggs} ${stats.todayEggs === 1 ? "egg" : "eggs"} laid today`;
       document.getElementById("pillar-coop-pct").textContent = `${stats.todayEggs} / ${TOTAL_COOP_HENS} hens`;
       document.getElementById("pillar-coop-bar").style.width = `${cPct}%`;
+    }
+
+    const campLabel = document.getElementById("pillar-camp-label");
+    if (campLabel) {
+      campLabel.textContent = `${stats.campDoneMissions} of ${stats.campTotalMissions} missions done`;
+      document.getElementById("pillar-camp-pct").textContent = `${campPct}%`;
+      document.getElementById("pillar-camp-bar").style.width = `${campPct}%`;
     }
 
     // Encouragement Stamps Shelf
@@ -1503,6 +1591,9 @@
         `${d.key} (${d.shortDay}): Box1=${cLog?.box1 || 0}, Box2=${cLog?.box2 || 0}, Box3=${cLog?.box3 || 0}, Box4=${cLog?.box4 || 0} | Total=${total}`
       );
     });
+    const cp = getCampProgress();
+    lines.push(``, `=== TRAINING CAMP (DEC 21 - JAN 5) ===`);
+    lines.push(`Missions Completed: ${cp.doneMissions}/${cp.totalMissions} | Days Complete: ${cp.doneDays}/${cp.totalDays}`);
     return lines.join("\n");
   }
 
@@ -1989,6 +2080,136 @@
     `;
   }
 
+  function renderCamp() {
+    renderTopbar();
+    const progress = getCampProgress();
+    const todayKey = getTodayKey();
+    const activeDayObj = CAMP_DAYS.find((d) => d.dateKey === campSelectedDateKey) || CAMP_DAYS[0];
+    if (!activeDayObj) return;
+    campSelectedDateKey = activeDayObj.dateKey;
+
+    document.getElementById("camp-total-pill").textContent = `${progress.doneMissions} / ${progress.totalMissions} Missions`;
+    document.getElementById("camp-days-completed-pill").textContent = `${progress.doneDays} / ${progress.totalDays} Days Complete`;
+    document.getElementById("camp-selected-day-label").textContent = `${activeDayObj.title} (${activeDayObj.label})`;
+
+    // 7 Skill Badges
+    const skillsGrid = document.getElementById("camp-skills-grid");
+    skillsGrid.innerHTML = CAMP_CATEGORIES.map((cat) => {
+      const total = progress.catTotals[cat.id] || 0;
+      const done = progress.catDone[cat.id] || 0;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      return `
+        <div class="camp-skill-badge camp-skill-${escapeHtml(cat.color)}">
+          <div class="camp-skill-top">
+            <strong>${escapeHtml(cat.label)}</strong>
+            <span>${done}/${total}</span>
+          </div>
+          <p class="camp-skill-desc">${escapeHtml(cat.desc)}</p>
+          <div class="progress-track">
+            <div class="progress-fill fill-${escapeHtml(cat.color)}" style="width: ${pct}%;"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    // 16-Day Strip
+    const strip = document.getElementById("camp-days-strip");
+    strip.innerHTML = CAMP_DAYS.map((d) => {
+      const dLog = state.campLogs[d.dateKey] || defaultCampDayLog();
+      const doneCount = d.missions.filter((m) => (dLog.doneIds || []).includes(m.id)).length;
+      const isComplete = doneCount === d.missions.length && d.missions.length > 0;
+      const cls = [
+        "camp-day-pill",
+        d.dateKey === campSelectedDateKey ? "is-selected" : "",
+        d.dateKey === todayKey ? "is-today" : "",
+        isComplete ? "is-complete" : ""
+      ]
+        .filter(Boolean)
+        .join(" ");
+      return `
+        <button type="button" class="${cls}" data-camp-day="${d.dateKey}" role="tab" aria-selected="${d.dateKey === campSelectedDateKey}">
+          <span class="camp-day-num">Day ${d.day}</span>
+          <span class="camp-day-date">${escapeHtml(d.label)}</span>
+          <span class="camp-day-score">${isComplete ? "★ Done" : `${doneCount}/${d.missions.length}`}</span>
+        </button>
+      `;
+    }).join("");
+
+    strip.querySelectorAll("[data-camp-day]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        campSelectedDateKey = btn.dataset.campDay;
+        renderCamp();
+      });
+    });
+
+    // Selected Day Card
+    const dayLog = getCampDayLog(activeDayObj.dateKey);
+    const doneSet = new Set(dayLog.doneIds || []);
+    const dayDone = activeDayObj.missions.filter((m) => doneSet.has(m.id)).length;
+
+    const missionsHtml = activeDayObj.missions
+      .map((m) => {
+        const cat = CAMP_CATEGORIES.find((c) => c.id === m.cat) || { label: m.cat, color: "teal" };
+        const checked = doneSet.has(m.id);
+        return `
+          <button type="button" class="camp-mission-btn ${checked ? "is-checked" : ""}" data-camp-mission="${escapeHtml(m.id)}" aria-pressed="${checked}">
+            <span class="routine-checkbox-box" aria-hidden="true">${checked ? "✓" : ""}</span>
+            <div class="camp-mission-body">
+              <span class="section-tag tag-${escapeHtml(cat.color)}">${escapeHtml(cat.label)}</span>
+              <p>${escapeHtml(m.text)}</p>
+            </div>
+            <span class="routine-star-mini" aria-hidden="true">★</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    const dayCard = document.getElementById("camp-day-card");
+    dayCard.innerHTML = `
+      <div class="camp-day-card-head">
+        <div>
+          <span class="section-tag tag-lavender">${escapeHtml(activeDayObj.label)} • Day ${activeDayObj.day} of ${CAMP_DAYS.length}</span>
+          <h2>${escapeHtml(activeDayObj.title)}</h2>
+        </div>
+        <span class="streak-pill">${dayDone} / ${activeDayObj.missions.length} Missions</span>
+      </div>
+
+      <div class="camp-missions-list">${missionsHtml}</div>
+
+      <div class="camp-reflection-row">
+        <div class="form-field" style="flex:1;">
+          <label for="camp-reflection-input">My Bravest or Best Moment Today</label>
+          <input type="text" id="camp-reflection-input" class="text-input" value="${escapeHtml(dayLog.reflection || "")}" placeholder="Example: I spoke loudly at dinner and did 10 kicks!">
+        </div>
+        <button type="button" id="camp-coach-btn" class="btn ${dayLog.coachChecked ? "btn-primary" : "btn-secondary"} camp-coach-btn" aria-pressed="${Boolean(dayLog.coachChecked)}">
+          ${dayLog.coachChecked ? "✓ Parent / Coach Verified" : "Parent / Coach Verify"}
+        </button>
+      </div>
+    `;
+
+    dayCard.querySelectorAll("[data-camp-mission]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mId = btn.dataset.campMission;
+        const idx = dayLog.doneIds.indexOf(mId);
+        if (idx >= 0) dayLog.doneIds.splice(idx, 1);
+        else dayLog.doneIds.push(mId);
+        saveState();
+        renderCamp();
+      });
+    });
+
+    document.getElementById("camp-reflection-input").addEventListener("input", (e) => {
+      dayLog.reflection = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("camp-coach-btn").addEventListener("click", () => {
+      dayLog.coachChecked = !dayLog.coachChecked;
+      saveState();
+      renderCamp();
+    });
+  }
+
   function refreshAllVisible() {
     renderTopbar();
     if (activeView === "home") renderHome();
@@ -1996,6 +2217,7 @@
     else if (activeView === "tasks") renderTasksHub();
     else if (activeView === "projects") renderProjectsHub();
     else if (activeView === "coop") renderCoop();
+    else if (activeView === "camp") renderCamp();
     else if (activeView === "report") renderReport();
     else if (activeView === "parent") renderParentPanel();
   }
@@ -2034,6 +2256,9 @@
         } else if (dest === "coop") {
           renderCoop();
           showView("coop");
+        } else if (dest === "camp") {
+          renderCamp();
+          showView("camp");
         }
       });
     });

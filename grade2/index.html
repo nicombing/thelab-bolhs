@@ -129,6 +129,7 @@
           <button type="button" class="nav-tab" data-nav="tasks">Tasks</button>
           <button type="button" class="nav-tab" data-nav="projects">Projects</button>
           <button type="button" class="nav-tab" data-nav="coop">Coop</button>
+          <button type="button" class="nav-tab" data-nav="camp">Camp</button>
         </nav>
 
         <div class="topbar-actions">
@@ -208,6 +209,10 @@
               <div class="stat-box">
                 <span class="stat-label">Today's Eggs</span>
                 <strong class="stat-value" id="home-coop-stat">0 eggs</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Camp Missions</span>
+                <strong class="stat-value" id="home-camp-stat">0 / 48</strong>
               </div>
             </div>
           </div>
@@ -330,6 +335,30 @@
               </div>
             </div>
             <button type="button" class="btn btn-primary btn-block" data-open-view="coop">Open Chicken Coop</button>
+          </article>
+
+          <!-- Pillar 5: Holiday Training Camp -->
+          <article class="pillar-card pillar-camp">
+            <div class="pillar-card-top">
+              <span class="pillar-icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M24 6l5 10 11 1.6-8 7.8 1.9 11L24 31.2l-9.9 5.2 1.9-11-8-7.8L19 16l5-10z"/>
+                </svg>
+              </span>
+              <span class="pillar-tag tag-lavender">Dec 21 – Jan 5 • 16 Days</span>
+            </div>
+            <h3>5. Astronaut Training Camp</h3>
+            <p>16 daily missions to grow Mentally Strong (EQ), Self-Esteem, Patience, Public Speaking, Appreciation, Bravery, and Physical / Taekwondo strength!</p>
+            <div class="pillar-progress-wrap">
+              <div class="pillar-progress-meta">
+                <span id="pillar-camp-label">0 of 48 missions done</span>
+                <strong id="pillar-camp-pct">0%</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill fill-lavender" id="pillar-camp-bar" style="width: 0%;"></div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" data-open-view="camp">Open Training Camp</button>
           </article>
         </div>
 
@@ -772,6 +801,44 @@
           </div>
           <div id="coop-weekly-record" class="coop-record-table-wrap"></div>
         </section>
+      </section>
+
+      <!-- VIEW 6C: HOLIDAY TRAINING CAMP (DEC 21 - JAN 5) -->
+      <section id="camp-view" class="camp-view container hidden" aria-live="polite">
+        <div class="view-top-banner">
+          <div>
+            <span class="section-tag tag-lavender">Pillar 5 • Dec 21 – Jan 5</span>
+            <h1>Astronaut Training Camp</h1>
+            <p>16 days of missions to build EQ, Self-Esteem, Patience, Public Speaking, Appreciation, Bravery, and Physical Taekwondo strength!</p>
+          </div>
+          <div class="routine-header-pills">
+            <div class="streak-pill camp-total-pill" id="camp-total-pill">0 / 48 Missions</div>
+          </div>
+        </div>
+
+        <!-- 7 Character & Physical Skill Meters -->
+        <section class="camp-skills-card" aria-labelledby="camp-skills-title">
+          <div class="camp-skills-head">
+            <div>
+              <span class="section-tag tag-teal">7 Superpowers</span>
+              <h2 id="camp-skills-title">My Training Camp Badges</h2>
+            </div>
+            <span id="camp-days-completed-pill" class="streak-pill">0 / 16 Days Complete</span>
+          </div>
+          <div id="camp-skills-grid" class="camp-skills-grid"></div>
+        </section>
+
+        <!-- 16-Day Mission Calendar Strip -->
+        <div class="week-ribbon-card">
+          <div class="week-ribbon-head">
+            <strong id="camp-selected-day-label">Day 1 — Dec 21</strong>
+            <span class="week-ribbon-hint">Tap any camp day (Dec 21 – Jan 5) to view or check off missions</span>
+          </div>
+          <div id="camp-days-strip" class="camp-days-strip" role="tablist" aria-label="16 Training Camp Days"></div>
+        </div>
+
+        <!-- Active Day Missions Card -->
+        <section class="camp-day-card" id="camp-day-card" aria-live="polite"></section>
       </section>
 
       <!-- VIEW 7: PRINTABLE WORKSHEET BOOK & REPORT -->
