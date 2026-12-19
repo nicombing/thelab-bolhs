@@ -431,10 +431,13 @@
       let dayHabitsDone = 0;
       CAMP_DAILY_HABITS.forEach((h) => {
         totalMissions += 1;
+        const mappedCat = h.id === "taekwondo" ? "physical" : h.id === "breathing" ? "eq" : h.id === "praise10" ? "appreciate" : null;
+        if (mappedCat && catTotals[mappedCat] !== undefined) catTotals[mappedCat] += 1;
         if (isCampHabitDone(log, h)) {
           doneMissions += 1;
           dayHabitsDone += 1;
           habitDone[h.id] += 1;
+          if (mappedCat && catDone[mappedCat] !== undefined) catDone[mappedCat] += 1;
         }
       });
       // Map physical/appreciate/eq everyday habits into category totals too for rich badge feedback
@@ -2395,6 +2398,84 @@
     `;
   }
 
+  function renderCampBadgeSvg(catId) {
+    switch (catId) {
+      case "eq":
+        // NASA Mission Control Patch (Circle, Indigo Sky, Orbital Ring & Steady Heart)
+        return `
+          <svg class="camp-patch-svg" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <circle cx="48" cy="48" r="44" fill="#1e1b4b" stroke="#fbbf24" stroke-width="4"/>
+            <circle cx="48" cy="48" r="38" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <ellipse cx="48" cy="50" rx="30" ry="11" transform="rotate(-22 48 50)" stroke="#38bdf8" stroke-width="2.5"/>
+            <path d="M48 64s-14-8.5-14-18.5c0-5 4-9 8.8-9 2.7 0 5.2 1.4 5.2 3.7 0-2.3 2.5-3.7 5.2-3.7 4.8 0 8.8 4 8.8 9C62 55.5 48 64 48 64z" fill="#c084fc" stroke="#ffffff" stroke-width="2"/>
+            <circle cx="24" cy="28" r="2" fill="#fde047"/><circle cx="72" cy="26" r="2.2" fill="#fde047"/>
+            <path d="M48 13l1.6 3.5 3.8.5-2.8 2.6.7 3.7L48 21.5l-3.3 1.8.7-3.7-2.8-2.6 3.8-.5z" fill="#fbbf24"/>
+          </svg>`;
+      case "esteem":
+        // Orion Gold Shield Crest (Precious & Valued)
+        return `
+          <svg class="camp-patch-svg" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <path d="M48 6L84 19v25c0 22-15 38-36 46C27 82 12 66 12 44V19L48 6z" fill="#1e3a8a" stroke="#f59e0b" stroke-width="4"/>
+            <path d="M48 13L77 24v20c0 18-12 31-29 38-17-7-29-20-29-38V24l29-11z" stroke="#fde68a" stroke-width="1.5"/>
+            <path d="M48 23l6.5 13.5L69 38.6 58.5 49l2.5 14.5L48 56.5 35 63.5 37.5 49 27 38.6l14.5-2.1L48 23z" fill="#fbbf24" stroke="#ffffff" stroke-width="2"/>
+            <path d="M22 60c4 8 10 14 18 18M74 60c-4 8-10 14-18 18" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`;
+      case "patience":
+        // Deep Space Orbit Hexagon Patch
+        return `
+          <svg class="camp-patch-svg" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <polygon points="48,6 84,27 84,69 48,90 12,69 12,27" fill="#0f766e" stroke="#fbbf24" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="48,13 78,30 78,66 48,83 18,66 18,30" stroke="#99f6e4" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <circle cx="48" cy="48" r="14" fill="#2dd4bf" stroke="#ffffff" stroke-width="2.2"/>
+            <ellipse cx="48" cy="48" rx="28" ry="8" transform="rotate(-18 48 48)" stroke="#fef08a" stroke-width="3"/>
+            <circle cx="71" cy="39" r="3.5" fill="#ffffff"/>
+          </svg>`;
+      case "speaking":
+        // Astronaut Flight Comms Wing Badge
+        return `
+          <svg class="camp-patch-svg" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <circle cx="48" cy="48" r="42" fill="#0369a1" stroke="#cbd5e1" stroke-width="4"/>
+            <path d="M12 46h22l4 8H16l-4-8zM84 46H62l-4 8h22l4-8z" fill="#e2e8f0" stroke="#ffffff" stroke-width="1.5"/>
+            <path d="M16 38h18l3 6H19l-3-6zM80 38H62l-3 6h18l3-6z" fill="#f8fafc"/>
+            <circle cx="48" cy="48" r="16" fill="#0ea5e9" stroke="#fbbf24" stroke-width="3"/>
+            <path d="M48 39v12M43 44a5 5 0 0 1 10 0v3a5 5 0 0 1-10 0v-3zM40 50a8 8 0 0 0 16 0M44 58h8" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`;
+      case "appreciate":
+        // Crew Appreciation Crest with Golden Chevrons
+        return `
+          <svg class="camp-patch-svg" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <circle cx="48" cy="48" r="44" fill="#9d174d" stroke="#fbbf24" stroke-width="4"/>
+            <circle cx="48" cy="48" r="37" stroke="#fbcfe8" stroke-width="1.5"/>
+            <path d="M28 65l20-10 20 10v7L48 62 28 72v-7z" fill="#fbbf24"/>
+            <path d="M48 53s-15-9.5-15-20c0-5.2 4.2-9.5 9.2-9.5 2.8 0 5.8 1.5 5.8 4 0-2.5 3-4 5.8-4 5 0 9.2 4.3 9.2 9.5C63 43.5 48 53 48 53z" fill="#fda4af" stroke="#ffffff" stroke-width="2.2"/>
+            <circle cx="24" cy="36" r="2.2" fill="#fde047"/><circle cx="72" cy="36" r="2.2" fill="#fde047"/>
+          </svg>`;
+      case "brave":
+        // Police / Commander Star Crest Shield
+        return `
+          <svg class="camp-patch-svg" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <path d="M48 7l33 11v24c0 21-14 38-33 47C29 80 15 63 15 42V18L48 7z" fill="#c2410c" stroke="#fbbf24" stroke-width="4"/>
+            <path d="M31 64l17-8 17 8" stroke="#fde047" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M31 72l17-8 17 8" stroke="#fde047" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M48 20c5.5 4.2 8.5 10.5 8.5 17.5 0 2.5-.5 5-1.3 7.2H40.8c-.8-2.2-1.3-4.7-1.3-7.2 0-7 3-13.3 8.5-17.5z" fill="#ffffff" stroke="#fde047" stroke-width="2"/>
+            <circle cx="48" cy="33" r="3.2" fill="#38bdf8"/>
+            <path d="M44 45l4 7 4-7" fill="#fde047"/>
+          </svg>`;
+      case "physical":
+      default:
+        // Engineer / Taekwondo Booster Patch
+        return `
+          <svg class="camp-patch-svg" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <circle cx="48" cy="48" r="44" fill="#065f46" stroke="#fbbf24" stroke-width="4"/>
+            <circle cx="48" cy="48" r="37" stroke="#6ee7b7" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <path d="M16 56h64" stroke="#1e293b" stroke-width="10"/>
+            <path d="M16 56h64" stroke="#fbbf24" stroke-width="2"/>
+            <path d="M48 16l5 13h14l-11 8 4 13-12-8-12 8 4-13-11-8h14l5-13z" fill="#34d399" stroke="#ffffff" stroke-width="2"/>
+            <path d="M38 69l10-6 10 6" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+          </svg>`;
+    }
+  }
+
   function renderCamp() {
     renderTopbar();
 
@@ -2440,14 +2521,21 @@
       `;
     }).join("");
 
-    // 7 Skill Badges
+    // 7 Skill Badges (NASA / Commander Mission Patches)
     const skillsGrid = document.getElementById("camp-skills-grid");
     skillsGrid.innerHTML = CAMP_CATEGORIES.map((cat) => {
       const total = progress.catTotals[cat.id] || 0;
       const done = progress.catDone[cat.id] || 0;
       const pct = total ? Math.round((done / total) * 100) : 0;
+      const isEarned = total > 0 && done >= total;
+      const isActive = done > 0 && !isEarned;
+      const statusLabel = isEarned ? "★ EARNED" : isActive ? "IN PROGRESS" : "LOCKED";
       return `
-        <div class="camp-skill-badge camp-skill-${escapeHtml(cat.color)}">
+        <div class="camp-skill-badge camp-skill-${escapeHtml(cat.color)} ${isEarned ? "is-earned" : isActive ? "is-active" : "is-locked"}">
+          <div class="camp-patch-wrap">
+            ${renderCampBadgeSvg(cat.id)}
+            <span class="camp-patch-ribbon">${statusLabel}</span>
+          </div>
           <div class="camp-skill-top">
             <strong>${escapeHtml(cat.label)}</strong>
             <span>${done}/${total}</span>
