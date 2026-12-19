@@ -19,7 +19,18 @@
   const PROJECTS = DATA.projects || [];
   const ROUTINE_GROUPS = DATA.routineGroups || [];
   const CAMP_CATEGORIES = DATA.campCategories || [];
+  const CAMP_DAILY_HABITS = DATA.campDailyHabits || [];
+  const CAMP_PHASES = DATA.campPhases || [];
+  const CAMP_SCHEDULE_PRESETS = DATA.campSchedulePresets || [];
   const CAMP_DAYS = DATA.campDays || [];
+  const CAMP_TIME_SLOTS = (() => {
+    const slots = [];
+    for (let h = 6; h <= 21; h += 1) {
+      slots.push(`${String(h).padStart(2, "0")}:00`);
+      if (h < 21) slots.push(`${String(h).padStart(2, "0")}:30`);
+    }
+    return slots;
+  })();
   const COOP_BOXES = [
     { id: "box1", label: "Box 1", hens: 1, maxEggs: 1, color: "amber" },
     { id: "box2", label: "Box 2", hens: 1, maxEggs: 1, color: "teal" },
@@ -33,6 +44,9 @@
   let coopSelectedDateKey = getTodayKey();
   let coopLastAnimatedBox = null;
   let campSelectedDateKey = getInitialCampDateKey();
+  let activeCampTab = "missions";
+  let breathTimer = null;
+  let breathRunning = false;
   let currentTaskId = null;
   let currentProjectId = null;
   let activeTaskFilter = "all";
@@ -172,8 +186,26 @@
   function defaultCampDayLog() {
     return {
       doneIds: [],
+      dailyHabits: {},
+      praiseCount: 0,
+      anchorRead: false,
+      scenarioChoice: null,
       reflection: "",
+      parentAffirmation: "",
       coachChecked: false
+    };
+  }
+
+  function defaultCampSchedule() {
+    return {
+      "06:30": "Breathing",
+      "07:00": "Devotion",
+      "07:30": "Jogging",
+      "08:00": "Exercise",
+      "08:30": "Coop Eggs",
+      "16:00": "Taekwondo",
+      "19:30": "Journaling",
+      "20:00": "Praying for Others"
     };
   }
 
@@ -200,6 +232,7 @@
       routineLogs: {},
       coopLogs: {},
       campLogs: {},
+      campSchedule: defaultCampSchedule(),
       tasks: tasksMap,
       projects: projectsMap,
       feedback: {},
@@ -267,11 +300,23 @@
         if (entry && typeof entry === "object") {
           base.campLogs[dateKey] = {
             doneIds: Array.isArray(entry.doneIds) ? entry.doneIds.map(String) : [],
+            dailyHabits: entry.dailyHabits && typeof entry.dailyHabits === "object" ? Object.assign({}, entry.dailyHabits) : {},
+            praiseCount: Math.max(0, Math.min(10, Number(entry.praiseCount) || 0)),
+            anchorRead: Boolean(entry.anchorRead),
+            scenarioChoice: typeof entry.scenarioChoice === "number" ? entry.scenarioChoice : null,
             reflection: String(entry.reflection || ""),
+            parentAffirmation: String(entry.parentAffirmation || ""),
             coachChecked: Boolean(entry.coachChecked)
           };
         }
       });
+    }
+    if (raw.campSchedule && typeof raw.campSchedule === "object") {
+      const sched = {};
+      CAMP_TIME_SLOTS.forEach((slot) => {
+        if (raw.campSchedule[slot]) sched[slot] = String(raw.campSchedule[slot]);
+      });
+      base.campSchedule = sched;
     }
     if (raw.tasks && typeof raw.tasks === "object") {
       TASKS.forEach((t) => {
@@ -347,6 +392,14 @@
     return state.campLogs[dateKey];
   }
 
+  function isCampHabitDone(log, habit) {
+    if (!log) return false;
+    if (habit.id === "praise10") {
+      return Boolean((log.dailyHabits && log.dailyHabits.praise10) || (log.praiseCount || 0) >= 10);
+    }
+    return Boolean(log.dailyHabits && log.dailyHabits[habit.id]);
+  }
+
   function getCampProgress() {
     let totalMissions = 0;
     let doneMissions = 0;
@@ -356,6 +409,10 @@
     CAMP_CATEGORIES.forEach((c) => {
       catTotals[c.id] = 0;
       catDone[c.id] = 0;
+    });
+    const habitDone = {};
+    CAMP_DAILY_HABITS.forEach((h) => {
+      habitDone[h.id] = 0;
     });
 
     CAMP_DAYS.forEach((dayObj) => {
@@ -371,12 +428,22 @@
           if (catDone[m.cat] !== undefined) catDone[m.cat] += 1;
         }
       });
-      if (dayObj.missions.length > 0 && dayDoneCount === dayObj.missions.length) {
+      let dayHabitsDone = 0;
+      CAMP_DAILY_HABITS.forEach((h) => {
+        totalMissions += 1;
+        if (isCampHabitDone(log, h)) {
+          doneMissions += 1;
+          dayHabitsDone += 1;
+          habitDone[h.id] += 1;
+        }
+      });
+      // Map physical/appreciate/eq everyday habits into category totals too for rich badge feedback
+      if (dayObj.missions.length > 0 && dayDoneCount === dayObj.missions.length && dayHabitsDone === CAMP_DAILY_HABITS.length) {
         doneDays += 1;
       }
     });
 
-    return { totalMissions, doneMissions, doneDays, totalDays: CAMP_DAYS.length, catTotals, catDone };
+    return { totalMissions, doneMissions, doneDays, totalDays: CAMP_DAYS.length, catTotals, catDone, habitDone };
   }
 
   function getActiveRoutines() {
@@ -2080,17 +2147,298 @@
     `;
   }
 
+  function stopRocketBreath(resetText) {
+    if (breathTimer) {
+      clearInterval(breathTimer);
+      breathTimer = null;
+    }
+    breathRunning = false;
+    const orb = document.getElementById("camp-breath-orb");
+    const phaseEl = document.getElementById("camp-breath-phase");
+    const btn = document.getElementById("camp-breath-start-btn");
+    if (orb) orb.classList.remove("is-inhale", "is-hold", "is-exhale");
+    if (btn) btn.textContent = "Start Rocket Breath";
+    if (resetText && phaseEl) phaseEl.textContent = "Ready";
+  }
+
+  function startRocketBreath() {
+    if (breathRunning) {
+      stopRocketBreath(true);
+      return;
+    }
+    breathRunning = true;
+    const orb = document.getElementById("camp-breath-orb");
+    const phaseEl = document.getElementById("camp-breath-phase");
+    const statusEl = document.getElementById("camp-breath-status");
+    const btn = document.getElementById("camp-breath-start-btn");
+    btn.textContent = "Stop";
+
+    const steps = [
+      { cls: "is-inhale", label: "Breathe In", sec: 4 },
+      { cls: "is-hold", label: "Hold", sec: 2 },
+      { cls: "is-exhale", label: "Breathe Out", sec: 4 }
+    ];
+    let round = 1;
+    let stepIdx = 0;
+    let secLeft = steps[0].sec;
+
+    const applyStep = () => {
+      const s = steps[stepIdx];
+      orb.classList.remove("is-inhale", "is-hold", "is-exhale");
+      orb.classList.add(s.cls);
+      phaseEl.textContent = `${s.label} (${secLeft})`;
+      statusEl.textContent = `Round ${round} of 3 — Keep your shoulders relaxed and steady!`;
+    };
+    applyStep();
+
+    breathTimer = setInterval(() => {
+      secLeft -= 1;
+      if (secLeft <= 0) {
+        stepIdx += 1;
+        if (stepIdx >= steps.length) {
+          stepIdx = 0;
+          round += 1;
+          if (round > 3) {
+            stopRocketBreath(false);
+            phaseEl.textContent = "Calm! ★";
+            statusEl.textContent = "Awesome! 3 rounds complete — Breathing checked off for today!";
+            const dayLog = getCampDayLog(campSelectedDateKey);
+            dayLog.dailyHabits.breathing = true;
+            saveState();
+            renderCamp();
+            return;
+          }
+        }
+        secLeft = steps[stepIdx].sec;
+      }
+      applyStep();
+    }, 1000);
+  }
+
+  function renderCampSchedule() {
+    const chipsWrap = document.getElementById("camp-preset-chips");
+    chipsWrap.innerHTML = CAMP_SCHEDULE_PRESETS.map(
+      (label) =>
+        `<button type="button" class="camp-preset-chip" draggable="true" data-preset-label="${escapeHtml(label)}">+ ${escapeHtml(label)}</button>`
+    ).join("");
+
+    const grid = document.getElementById("camp-schedule-grid");
+    grid.innerHTML = CAMP_TIME_SLOTS.map((slot, idx) => {
+      const val = state.campSchedule[slot] || "";
+      return `
+        <div class="camp-sched-row" data-sched-slot="${slot}">
+          <div class="camp-sched-time">${slot}</div>
+          <div class="camp-sched-cell ${val ? "has-activity" : ""}" data-drop-slot="${slot}" ${val ? 'draggable="true"' : ""}>
+            ${val ? '<span class="camp-drag-handle" title="Drag to another time" aria-hidden="true">⋮⋮</span>' : ""}
+            <input type="text" class="camp-sched-input" data-input-slot="${slot}" value="${escapeHtml(val)}" placeholder="Empty — type or drag an activity here">
+            ${
+              val
+                ? `<div class="camp-sched-actions">
+                    ${idx > 0 ? `<button type="button" class="camp-move-btn" data-move-slot="${slot}" data-move-dir="-1" title="Move earlier">↑</button>` : ""}
+                    ${idx < CAMP_TIME_SLOTS.length - 1 ? `<button type="button" class="camp-move-btn" data-move-slot="${slot}" data-move-dir="1" title="Move later">↓</button>` : ""}
+                    <button type="button" class="camp-move-btn camp-clear-slot" data-clear-slot="${slot}" title="Clear slot">×</button>
+                  </div>`
+                : ""
+            }
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    // Preset chip click -> fill first empty slot
+    chipsWrap.querySelectorAll("[data-preset-label]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const label = chip.dataset.presetLabel;
+        const emptySlot = CAMP_TIME_SLOTS.find((s) => !state.campSchedule[s]);
+        if (!emptySlot) return;
+        state.campSchedule[emptySlot] = label;
+        saveState();
+        renderCampSchedule();
+      });
+      chip.addEventListener("dragstart", (e) => {
+        e.dataTransfer.setData("text/plain", JSON.stringify({ type: "preset", label: chip.dataset.presetLabel }));
+      });
+    });
+
+    // Slot input typing
+    grid.querySelectorAll("[data-input-slot]").forEach((inp) => {
+      inp.addEventListener("input", (e) => {
+        const slot = inp.dataset.inputSlot;
+        const v = e.target.value.trim();
+        if (v) state.campSchedule[slot] = e.target.value;
+        else delete state.campSchedule[slot];
+        saveState();
+      });
+      inp.addEventListener("blur", () => {
+        renderCampSchedule();
+      });
+    });
+
+    // Move up/down & clear buttons (touch-friendly fallback for drag)
+    grid.querySelectorAll("[data-move-slot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const slot = btn.dataset.moveSlot;
+        const dir = Number(btn.dataset.moveDir);
+        const idx = CAMP_TIME_SLOTS.indexOf(slot);
+        const targetSlot = CAMP_TIME_SLOTS[idx + dir];
+        if (!targetSlot) return;
+        const curVal = state.campSchedule[slot] || "";
+        const tgtVal = state.campSchedule[targetSlot] || "";
+        if (tgtVal) state.campSchedule[slot] = tgtVal;
+        else delete state.campSchedule[slot];
+        if (curVal) state.campSchedule[targetSlot] = curVal;
+        else delete state.campSchedule[targetSlot];
+        saveState();
+        renderCampSchedule();
+      });
+    });
+
+    grid.querySelectorAll("[data-clear-slot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        delete state.campSchedule[btn.dataset.clearSlot];
+        saveState();
+        renderCampSchedule();
+      });
+    });
+
+    // Drag & Drop between fixed time slots
+    grid.querySelectorAll("[data-drop-slot]").forEach((cell) => {
+      const slot = cell.dataset.dropSlot;
+      cell.addEventListener("dragstart", (e) => {
+        if (!state.campSchedule[slot]) return;
+        cell.classList.add("is-dragging");
+        e.dataTransfer.setData("text/plain", JSON.stringify({ type: "slot", fromSlot: slot }));
+      });
+      cell.addEventListener("dragend", () => {
+        cell.classList.remove("is-dragging");
+      });
+      cell.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        cell.classList.add("is-drag-over");
+      });
+      cell.addEventListener("dragleave", () => {
+        cell.classList.remove("is-drag-over");
+      });
+      cell.addEventListener("drop", (e) => {
+        e.preventDefault();
+        cell.classList.remove("is-drag-over");
+        let payload = null;
+        try {
+          payload = JSON.parse(e.dataTransfer.getData("text/plain"));
+        } catch (_) {}
+        if (!payload) return;
+        if (payload.type === "preset" && payload.label) {
+          state.campSchedule[slot] = payload.label;
+        } else if (payload.type === "slot" && payload.fromSlot && payload.fromSlot !== slot) {
+          const fromVal = state.campSchedule[payload.fromSlot] || "";
+          const toVal = state.campSchedule[slot] || "";
+          if (toVal) state.campSchedule[payload.fromSlot] = toVal;
+          else delete state.campSchedule[payload.fromSlot];
+          if (fromVal) state.campSchedule[slot] = fromVal;
+          else delete state.campSchedule[slot];
+        }
+        saveState();
+        renderCampSchedule();
+      });
+    });
+  }
+
+  function renderCampGrowthSheet() {
+    const progress = getCampProgress();
+    const summaryEl = document.getElementById("camp-growth-summary");
+    summaryEl.innerHTML = CAMP_DAILY_HABITS.map((h) => {
+      const count = progress.habitDone[h.id] || 0;
+      const pct = Math.round((count / CAMP_DAYS.length) * 100);
+      return `
+        <div class="camp-growth-stat">
+          <div class="camp-growth-stat-top">
+            <span>${h.icon} ${escapeHtml(h.label)}</span>
+            <strong>${count}/${CAMP_DAYS.length}</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill fill-emerald" style="width:${pct}%;"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const headCols = CAMP_DAILY_HABITS.map((h) => `<th title="${escapeHtml(h.label)}">${h.icon}<br><small>${escapeHtml(h.label)}</small></th>`).join("");
+    const rowsHtml = CAMP_DAYS.map((d) => {
+      const log = state.campLogs[d.dateKey] || defaultCampDayLog();
+      const habitCells = CAMP_DAILY_HABITS.map((h) => {
+        const ok = isCampHabitDone(log, h);
+        return `<td class="growth-cell ${ok ? "is-done" : ""}">${ok ? "✓" : "·"}</td>`;
+      }).join("");
+      const mDone = d.missions.filter((m) => (log.doneIds || []).includes(m.id)).length;
+      return `
+        <tr>
+          <td><strong>Day ${d.day}</strong> (${escapeHtml(d.label)})</td>
+          ${habitCells}
+          <td>${mDone}/${d.missions.length}</td>
+          <td>${log.coachChecked ? "✓" : "—"}</td>
+        </tr>
+      `;
+    }).join("");
+
+    document.getElementById("camp-growth-table-wrap").innerHTML = `
+      <table class="report-table camp-growth-table">
+        <thead>
+          <tr>
+            <th>Camp Day</th>
+            ${headCols}
+            <th>Theme</th>
+            <th>Coach</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+  }
+
   function renderCamp() {
     renderTopbar();
+
+    // Update sub-tabs
+    document.querySelectorAll("[data-camp-tab]").forEach((btn) => {
+      const isSel = btn.dataset.campTab === activeCampTab;
+      btn.classList.toggle("is-active", isSel);
+      btn.setAttribute("aria-selected", String(isSel));
+    });
+    document.getElementById("camp-panel-missions").classList.toggle("hidden", activeCampTab !== "missions");
+    document.getElementById("camp-panel-schedule").classList.toggle("hidden", activeCampTab !== "schedule");
+    document.getElementById("camp-panel-growth").classList.toggle("hidden", activeCampTab !== "growth");
+
     const progress = getCampProgress();
+    document.getElementById("camp-total-pill").textContent = `${progress.doneMissions} / ${progress.totalMissions} Done`;
+
+    if (activeCampTab === "schedule") {
+      renderCampSchedule();
+      return;
+    }
+    if (activeCampTab === "growth") {
+      renderCampGrowthSheet();
+      return;
+    }
+
     const todayKey = getTodayKey();
     const activeDayObj = CAMP_DAYS.find((d) => d.dateKey === campSelectedDateKey) || CAMP_DAYS[0];
     if (!activeDayObj) return;
     campSelectedDateKey = activeDayObj.dateKey;
 
-    document.getElementById("camp-total-pill").textContent = `${progress.doneMissions} / ${progress.totalMissions} Missions`;
     document.getElementById("camp-days-completed-pill").textContent = `${progress.doneDays} / ${progress.totalDays} Days Complete`;
     document.getElementById("camp-selected-day-label").textContent = `${activeDayObj.title} (${activeDayObj.label})`;
+
+    // 4-Phase Bar
+    const phasesBar = document.getElementById("camp-phases-bar");
+    phasesBar.innerHTML = CAMP_PHASES.map((ph) => {
+      const isCurrent = ph.id === activeDayObj.phase;
+      return `
+        <div class="camp-phase-chip ${isCurrent ? "is-active" : ""} camp-phase-${escapeHtml(ph.color)}">
+          <strong>${escapeHtml(ph.title)}</strong>
+          <span>${escapeHtml(ph.days)}</span>
+        </div>
+      `;
+    }).join("");
 
     // 7 Skill Badges
     const skillsGrid = document.getElementById("camp-skills-grid");
@@ -2116,8 +2464,11 @@
     const strip = document.getElementById("camp-days-strip");
     strip.innerHTML = CAMP_DAYS.map((d) => {
       const dLog = state.campLogs[d.dateKey] || defaultCampDayLog();
-      const doneCount = d.missions.filter((m) => (dLog.doneIds || []).includes(m.id)).length;
-      const isComplete = doneCount === d.missions.length && d.missions.length > 0;
+      const mDone = d.missions.filter((m) => (dLog.doneIds || []).includes(m.id)).length;
+      const hDone = CAMP_DAILY_HABITS.filter((h) => isCampHabitDone(dLog, h)).length;
+      const totalDay = d.missions.length + CAMP_DAILY_HABITS.length;
+      const doneDay = mDone + hDone;
+      const isComplete = doneDay === totalDay && totalDay > 0;
       const cls = [
         "camp-day-pill",
         d.dateKey === campSelectedDateKey ? "is-selected" : "",
@@ -2130,7 +2481,7 @@
         <button type="button" class="${cls}" data-camp-day="${d.dateKey}" role="tab" aria-selected="${d.dateKey === campSelectedDateKey}">
           <span class="camp-day-num">Day ${d.day}</span>
           <span class="camp-day-date">${escapeHtml(d.label)}</span>
-          <span class="camp-day-score">${isComplete ? "★ Done" : `${doneCount}/${d.missions.length}`}</span>
+          <span class="camp-day-score">${isComplete ? "★ Done" : `${doneDay}/${totalDay}`}</span>
         </button>
       `;
     }).join("");
@@ -2145,7 +2496,65 @@
     // Selected Day Card
     const dayLog = getCampDayLog(activeDayObj.dateKey);
     const doneSet = new Set(dayLog.doneIds || []);
-    const dayDone = activeDayObj.missions.filter((m) => doneSet.has(m.id)).length;
+    const phaseObj = CAMP_PHASES.find((p) => p.id === activeDayObj.phase) || CAMP_PHASES[0];
+
+    const dailyHabitsHtml = CAMP_DAILY_HABITS.map((h) => {
+      const checked = isCampHabitDone(dayLog, h);
+      if (h.id === "praise10") {
+        const count = dayLog.praiseCount || 0;
+        return `
+          <div class="camp-habit-tile ${checked ? "is-checked" : ""}">
+            <button type="button" class="camp-habit-main" data-camp-habit="praise10" aria-pressed="${checked}">
+              <span class="camp-habit-icon">${h.icon}</span>
+              <span class="camp-habit-text">
+                <strong>${escapeHtml(h.label)}</strong>
+                <small>${count}/10 given today</small>
+              </span>
+              <span class="routine-checkbox-box" aria-hidden="true">${checked ? "✓" : ""}</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm camp-praise-plus" data-camp-praise-plus="1" ${count >= 10 ? "disabled" : ""}>+1 Praise</button>
+          </div>
+        `;
+      }
+      return `
+        <div class="camp-habit-tile ${checked ? "is-checked" : ""}">
+          <button type="button" class="camp-habit-main" data-camp-habit="${escapeHtml(h.id)}" aria-pressed="${checked}">
+            <span class="camp-habit-icon">${h.icon}</span>
+            <span class="camp-habit-text">
+              <strong>${escapeHtml(h.label)}</strong>
+              <small>${escapeHtml(h.sub)}</small>
+            </span>
+            <span class="routine-checkbox-box" aria-hidden="true">${checked ? "✓" : ""}</span>
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    const scenarioHtml = activeDayObj.scenario
+      ? `
+        <div class="camp-scenario-box">
+          <span class="section-tag tag-amber">Spot the Made-Up Standard</span>
+          <p class="camp-scenario-q">${escapeHtml(activeDayObj.scenario.question)}</p>
+          <div class="camp-scenario-opts">
+            ${activeDayObj.scenario.options
+              .map((opt, idx) => {
+                const sel = dayLog.scenarioChoice === idx;
+                const isRight = idx === activeDayObj.scenario.correctIndex;
+                const cls = sel ? (isRight ? "is-correct" : "is-wrong") : "";
+                return `<button type="button" class="camp-scenario-btn ${cls}" data-camp-scenario="${idx}">${escapeHtml(opt)}</button>`;
+              })
+              .join("")}
+          </div>
+          ${
+            dayLog.scenarioChoice === activeDayObj.scenario.correctIndex
+              ? `<p class="camp-scenario-fb">${escapeHtml(activeDayObj.scenario.feedback)}</p>`
+              : dayLog.scenarioChoice !== null
+              ? `<p class="camp-scenario-fb is-retry">Look closely—ads or teasing never decide your worth! Try the other choice.</p>`
+              : ""
+          }
+        </div>
+      `
+      : "";
 
     const missionsHtml = activeDayObj.missions
       .map((m) => {
@@ -2168,24 +2577,87 @@
     dayCard.innerHTML = `
       <div class="camp-day-card-head">
         <div>
-          <span class="section-tag tag-lavender">${escapeHtml(activeDayObj.label)} • Day ${activeDayObj.day} of ${CAMP_DAYS.length}</span>
+          <span class="section-tag tag-${escapeHtml(phaseObj.color)}">${escapeHtml(phaseObj.title)} • ${escapeHtml(activeDayObj.label)}</span>
           <h2>${escapeHtml(activeDayObj.title)}</h2>
         </div>
-        <span class="streak-pill">${dayDone} / ${activeDayObj.missions.length} Missions</span>
       </div>
 
-      <div class="camp-missions-list">${missionsHtml}</div>
+      <!-- Daily True Value Anchor -->
+      <div class="camp-anchor-box ${dayLog.anchorRead ? "is-read" : ""}">
+        <div>
+          <span class="section-tag tag-rose">True Value Anchor</span>
+          <p class="camp-anchor-text">${escapeHtml(activeDayObj.anchor)}</p>
+        </div>
+        <button type="button" id="camp-anchor-btn" class="btn ${dayLog.anchorRead ? "btn-primary" : "btn-secondary"} btn-sm">
+          ${dayLog.anchorRead ? "✓ I Read & Believe It!" : "I Read & Believe It!"}
+        </button>
+      </div>
+
+      ${scenarioHtml}
+
+      <!-- 8 Everyday Core Habits -->
+      <div class="camp-section-block">
+        <h3>8 Everyday Core Habits (All 16 Days)</h3>
+        <div class="camp-habits-grid">${dailyHabitsHtml}</div>
+      </div>
+
+      <!-- Phase Theme Missions -->
+      <div class="camp-section-block">
+        <h3>Today's Theme Missions</h3>
+        <div class="camp-missions-list">${missionsHtml}</div>
+      </div>
 
       <div class="camp-reflection-row">
         <div class="form-field" style="flex:1;">
           <label for="camp-reflection-input">My Bravest or Best Moment Today</label>
-          <input type="text" id="camp-reflection-input" class="text-input" value="${escapeHtml(dayLog.reflection || "")}" placeholder="Example: I spoke loudly at dinner and did 10 kicks!">
+          <input type="text" id="camp-reflection-input" class="text-input" value="${escapeHtml(dayLog.reflection || "")}" placeholder="Example: I gave 10 praises and did my Taekwondo kicks!">
+        </div>
+        <div class="form-field" style="flex:1;">
+          <label for="camp-parent-affirm-input">Parent / Coach Value Note</label>
+          <input type="text" id="camp-parent-affirm-input" class="text-input" value="${escapeHtml(dayLog.parentAffirmation || "")}" placeholder="Ayah/Ibu: You are precious because...">
         </div>
         <button type="button" id="camp-coach-btn" class="btn ${dayLog.coachChecked ? "btn-primary" : "btn-secondary"} camp-coach-btn" aria-pressed="${Boolean(dayLog.coachChecked)}">
           ${dayLog.coachChecked ? "✓ Parent / Coach Verified" : "Parent / Coach Verify"}
         </button>
       </div>
     `;
+
+    document.getElementById("camp-anchor-btn").addEventListener("click", () => {
+      dayLog.anchorRead = !dayLog.anchorRead;
+      saveState();
+      renderCamp();
+    });
+
+    dayCard.querySelectorAll("[data-camp-scenario]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        dayLog.scenarioChoice = Number(btn.dataset.campScenario);
+        saveState();
+        renderCamp();
+      });
+    });
+
+    dayCard.querySelectorAll("[data-camp-habit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const hId = btn.dataset.campHabit;
+        const cur = isCampHabitDone(dayLog, { id: hId });
+        dayLog.dailyHabits[hId] = !cur;
+        if (hId === "praise10") {
+          dayLog.praiseCount = !cur ? 10 : 0;
+        }
+        saveState();
+        renderCamp();
+      });
+    });
+
+    dayCard.querySelectorAll("[data-camp-praise-plus]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = Math.min(10, (dayLog.praiseCount || 0) + 1);
+        dayLog.praiseCount = next;
+        if (next >= 10) dayLog.dailyHabits.praise10 = true;
+        saveState();
+        renderCamp();
+      });
+    });
 
     dayCard.querySelectorAll("[data-camp-mission]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -2200,6 +2672,11 @@
 
     document.getElementById("camp-reflection-input").addEventListener("input", (e) => {
       dayLog.reflection = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("camp-parent-affirm-input").addEventListener("input", (e) => {
+      dayLog.parentAffirmation = e.target.value;
       saveState();
     });
 
@@ -2267,6 +2744,26 @@
       coopSelectedDateKey = getTodayKey();
       coopLastAnimatedBox = null;
       renderCoop();
+    });
+
+    // Camp sub-tabs, breathing pacer, schedule clear, growth print
+    document.querySelectorAll("[data-camp-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeCampTab = btn.dataset.campTab;
+        renderCamp();
+      });
+    });
+
+    document.getElementById("camp-breath-start-btn").addEventListener("click", startRocketBreath);
+
+    document.getElementById("camp-schedule-clear-btn").addEventListener("click", () => {
+      state.campSchedule = {};
+      saveState();
+      renderCampSchedule();
+    });
+
+    document.getElementById("camp-print-growth-btn").addEventListener("click", () => {
+      window.print();
     });
 
     // Routines events

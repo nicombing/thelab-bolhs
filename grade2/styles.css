@@ -3463,6 +3463,435 @@ textarea {
   white-space: nowrap;
 }
 
+/* Sub-tabs & 4-Phase Bar */
+.camp-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.camp-phases-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.camp-phase-chip {
+  background: var(--bg-surface);
+  border: 2px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0.78;
+}
+
+.camp-phase-chip.is-active {
+  opacity: 1;
+  border-color: var(--accent-lavender);
+  background: var(--bg-tint-lavender);
+  box-shadow: var(--shadow-sm);
+}
+
+.camp-phase-chip strong {
+  font-size: 0.92rem;
+  color: var(--text-primary);
+}
+
+.camp-phase-chip span {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+/* Guided Breathing Pacer */
+.camp-breath-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: linear-gradient(135deg, #ecfeff 0%, #f0f9ff 100%);
+  border: 2px solid #93c5fd;
+  border-radius: var(--radius-lg);
+  padding: 18px 22px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.camp-breath-copy h2 {
+  margin: 6px 0 4px;
+  font-size: 1.3rem;
+}
+
+.camp-breath-copy p {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.camp-breath-stage {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.camp-breath-orb {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid var(--accent-teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.86rem;
+  color: var(--accent-teal);
+  padding: 8px;
+  transition: transform 3.8s ease-in-out, background 0.4s ease, border-color 0.4s ease;
+}
+
+.camp-breath-orb.is-inhale {
+  transform: scale(1.18);
+  background: #dbeafe;
+  border-color: #2563eb;
+}
+
+.camp-breath-orb.is-hold {
+  transform: scale(1.18);
+  background: #fef3c7;
+  border-color: #d97706;
+}
+
+.camp-breath-orb.is-exhale {
+  transform: scale(0.92);
+  background: #d1fae5;
+  border-color: #0d9488;
+}
+
+/* True Value Anchor & Perspective Scenario */
+.camp-anchor-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: linear-gradient(135deg, #fff1f2 0%, #fff7ed 100%);
+  border: 2px solid var(--accent-rose-border);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+
+.camp-anchor-box.is-read {
+  border-color: var(--accent-emerald-border);
+  background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
+}
+
+.camp-anchor-text {
+  margin: 8px 0 0;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.camp-scenario-box {
+  background: #fffbeb;
+  border: 2px solid var(--accent-amber-border);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+
+.camp-scenario-q {
+  margin: 8px 0 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.camp-scenario-opts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.camp-scenario-btn {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-soft);
+  background: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.camp-scenario-btn.is-correct {
+  background: var(--bg-tint-emerald);
+  border-color: var(--accent-emerald);
+  color: #065f46;
+}
+
+.camp-scenario-btn.is-wrong {
+  background: #fff1f2;
+  border-color: var(--accent-danger);
+}
+
+.camp-scenario-fb {
+  margin: 10px 0 0;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: #065f46;
+}
+
+.camp-scenario-fb.is-retry {
+  color: var(--accent-danger);
+}
+
+/* 8 Everyday Core Habits */
+.camp-section-block {
+  margin-bottom: 20px;
+}
+
+.camp-section-block h3 {
+  font-size: 1.12rem;
+  margin-bottom: 10px;
+}
+
+.camp-habits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+  gap: 10px;
+}
+
+.camp-habit-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 2px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  padding: 10px 12px;
+}
+
+.camp-habit-tile.is-checked {
+  background: var(--bg-tint-emerald);
+  border-color: var(--accent-emerald-border);
+}
+
+.camp-habit-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.camp-habit-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.camp-habit-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.camp-habit-text strong {
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.camp-habit-text small {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.camp-praise-plus {
+  align-self: flex-end;
+}
+
+/* 30-Minute Draggable Schedule (Fixed Time on Left) */
+.camp-schedule-card,
+.camp-growth-card {
+  background: var(--bg-surface);
+  border: 2px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.camp-preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.camp-preset-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent-teal-border);
+  background: var(--accent-teal-soft);
+  color: var(--accent-teal-hover);
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: grab;
+}
+
+.camp-schedule-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.camp-sched-row {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+
+.camp-sched-time {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  user-select: none;
+}
+
+.camp-sched-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.camp-sched-cell.has-activity {
+  border-style: solid;
+  border-color: var(--accent-amber-border);
+  background: var(--bg-tint-amber);
+  cursor: grab;
+}
+
+.camp-sched-cell.is-drag-over {
+  border-color: var(--accent-teal);
+  background: var(--accent-teal-soft);
+}
+
+.camp-sched-cell.is-dragging {
+  opacity: 0.5;
+}
+
+.camp-drag-handle {
+  color: var(--text-muted);
+  font-weight: 800;
+  user-select: none;
+}
+
+.camp-sched-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.camp-sched-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.camp-move-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+/* 16-Day Growth Sheet */
+.camp-growth-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.camp-growth-stat {
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.camp-growth-stat-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.86rem;
+  margin-bottom: 6px;
+}
+
+.camp-growth-table th,
+.camp-growth-table td {
+  text-align: center;
+  padding: 8px 6px;
+  font-size: 0.85rem;
+}
+
+.camp-growth-table td:first-child,
+.camp-growth-table th:first-child {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.growth-cell.is-done {
+  background: var(--bg-tint-emerald);
+  color: #065f46;
+  font-weight: 800;
+}
+
+@media (max-width: 760px) {
+  .camp-phases-bar,
+  .camp-scenario-opts {
+    grid-template-columns: 1fr;
+  }
+
+  .camp-breath-card,
+  .camp-anchor-box {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .camp-sched-row {
+    grid-template-columns: 68px minmax(0, 1fr);
+  }
+}
+
 @media print {
   body {
     background: #ffffff;

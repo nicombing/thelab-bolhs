@@ -677,141 +677,189 @@ window.G2_DATA = {
 
   campCategories: [
     { id: "eq", label: "Mentally Strong (EQ)", short: "EQ", color: "lavender", desc: "Name feelings, breathe calmly, bounce back from mistakes." },
-    { id: "esteem", label: "Self-Esteem", short: "Self-Esteem", color: "amber", desc: "Smile, make eye contact, and shine in the community." },
+    { id: "esteem", label: "Self-Esteem", short: "Self-Esteem", color: "amber", desc: "You are precious as you are—no made-up standard defines you." },
     { id: "patience", label: "Patience", short: "Patience", color: "teal", desc: "Wait your turn calmly and do neat, unhurried work." },
-    { id: "speaking", label: "Public Speaking", short: "Speaking", color: "sky", desc: "Speak loudly, clearly, and proudly to others." },
-    { id: "appreciate", label: "Appreciation", short: "Praise Others", color: "rose", desc: "Notice and praise someone else's effort or kindness." },
+    { id: "speaking", label: "Public Speaking", short: "Speaking", color: "sky", desc: "Share your voice loudly, clearly, and proudly." },
+    { id: "appreciate", label: "Appreciation", short: "Praise Others", color: "rose", desc: "Lift others up with 10 genuine praises every day." },
     { id: "brave", label: "Brave (Confidence)", short: "Brave", color: "peach", desc: "Stand tall, try new things, and speak up first." },
-    { id: "physical", label: "Physical & Taekwondo", short: "Physical", color: "emerald", desc: "Grow tall, move agilely, and practice Taekwondo." }
+    { id: "physical", label: "Physical & Taekwondo", short: "Physical", color: "emerald", desc: "Grow tall, jog, exercise, and practice Taekwondo daily." }
+  ],
+
+  campDailyHabits: [
+    { id: "breathing", label: "Breathing", sub: "Rocket Breath EQ reset", icon: "🌬️" },
+    { id: "exercise", label: "Exercise", sub: "Height stretch & agility", icon: "🤸" },
+    { id: "jogging", label: "Jogging", sub: "Daily run / cardio", icon: "🏃" },
+    { id: "taekwondo", label: "Taekwondo", sub: "Poomsae & kicks", icon: "🥋" },
+    { id: "journaling", label: "Journaling", sub: "Write today's thoughts", icon: "📓" },
+    { id: "devotion", label: "Devotion", sub: "Quiet time & truth", icon: "📖" },
+    { id: "praying", label: "Praying for Others", sub: "Pray for family & friends", icon: "🙏" },
+    { id: "praise10", label: "10 Praises", sub: "Appreciate others 10x", icon: "💛", target: 10 }
+  ],
+
+  campPhases: [
+    { id: 1, title: "Phase 1: I Am Precious", days: "Days 1–4 (Dec 21–24)", color: "amber", desc: "Know your true value and spot made-up world standards." },
+    { id: 2, title: "Phase 2: Steady Heart", days: "Days 5–8 (Dec 25–28)", color: "lavender", desc: "Build EQ, patience, and a heart that appreciates others." },
+    { id: 3, title: "Phase 3: My Voice Matters", days: "Days 9–12 (Dec 29–Jan 1)", color: "sky", desc: "Step out in the community and share your voice clearly." },
+    { id: 4, title: "Phase 4: Strong & Confident", days: "Days 13–16 (Jan 2–5)", color: "emerald", desc: "Combine bravery, speaking, and Taekwondo in your finale!" }
+  ],
+
+  campSchedulePresets: [
+    "Breathing", "Devotion", "Praying for Others", "Jogging", "Exercise",
+    "Taekwondo", "Coop Eggs", "Journaling", "10 Praises", "Reading",
+    "Guitar", "Public Speaking", "Free Play", "Rest"
   ],
 
   campDays: [
     {
-      day: 1, dateKey: "2026-12-21", label: "Dec 21", title: "Day 1: Launchpad Check-In",
+      day: 1, dateKey: "2026-12-21", label: "Dec 21", phase: 1, title: "Day 1: You Are Precious",
+      anchor: "Before you do anything today, remember: you are already precious just as you are. Nobody's made-up rule decides your worth!",
+      scenario: {
+        question: "An ad says you need an expensive toy to be cool. What is true?",
+        options: ["I have to buy it to be cool.", "Ads invent standards to sell things—I am already precious!"],
+        correctIndex: 1,
+        feedback: "Yes! Ads create fake standards to sell products. Your value never comes from things you buy!"
+      },
       missions: [
-        { id: "d1-m1", cat: "brave", text: "Stand tall like a rocket! Introduce yourself with a big smile and eye contact to 1 neighbor or family friend." },
-        { id: "d1-m2", cat: "eq", text: "Name 2 feelings you had today ('I felt ___ when ___') and practice 3 slow rocket breaths." },
-        { id: "d1-m3", cat: "physical", text: "Tall Stretch & TKD: 20-sec tip-toe sky reach (3x), 15 jumping jacks, and 10 clean front kicks (Ap Chagi)." }
+        { id: "d1-m1", cat: "esteem", text: "Look in the mirror, stand tall, and say out loud: 'I am precious, brave, and loved!'" },
+        { id: "d1-m2", cat: "eq", text: "Name 2 feelings you felt today ('I felt ___ when ___') and notice your heart stay steady." }
       ]
     },
     {
-      day: 2, dateKey: "2026-12-22", label: "Dec 22", title: "Day 2: Kind Booster Voice",
+      day: 2, dateKey: "2026-12-22", label: "Dec 22", phase: 1, title: "Day 2: Spot the Fake Standard",
+      anchor: "People sometimes judge by height, clothes, or toys—but those are made-up standards. True value is inside your character!",
+      scenario: {
+        question: "Someone teases you and says 'You're not as fast as him.' What should you remember?",
+        options: ["Their words shrink my value.", "Their words are just an opinion—my value is 100% full!"],
+        correctIndex: 1,
+        feedback: "Spot on! Other people's words don't change how precious you are."
+      },
       missions: [
-        { id: "d2-m1", cat: "appreciate", text: "Praise Ayah or Ibu for something specific they did today (example: 'Thank you for cooking yummy food!')." },
-        { id: "d2-m2", cat: "speaking", text: "Read 1 short paragraph out loud in a loud, clear astronaut voice so everyone across the room can hear." },
-        { id: "d2-m3", cat: "physical", text: "Agility & Height: Hop on 1 foot 10x each leg, 20-sec hanging/sky stretch (3x), and 1 round of Poomsae." }
+        { id: "d2-m1", cat: "appreciate", text: "Notice 1 way Ayah or Ibu helped you today and thank them with eye contact." },
+        { id: "d2-m2", cat: "speaking", text: "Read 1 short story paragraph out loud in a clear, proud astronaut voice." }
       ]
     },
     {
-      day: 3, dateKey: "2026-12-23", label: "Dec 23", title: "Day 3: Steady Orbit Patience",
+      day: 3, dateKey: "2026-12-23", label: "Dec 23", phase: 1, title: "Day 3: No Need to Compare",
+      anchor: "A rocket doesn't try to be a submarine. You were made to be Hizekiya—unique, valuable, and growing every day!",
       missions: [
-        { id: "d3-m1", cat: "patience", text: "Wait your turn calmly today without interrupting while someone else is talking or playing." },
-        { id: "d3-m2", cat: "esteem", text: "Say 'Good morning!' or 'Hello!' first when you see someone in your neighborhood or community." },
-        { id: "d3-m3", cat: "physical", text: "TKD Speed Drill: 20 high knees, 10 side kicks (Yeop Chagi) each side, and 30-sec Cobra stretch." }
+        { id: "d3-m1", cat: "esteem", text: "Say 'Good morning!' or 'Hello!' first with a smile to someone in your neighborhood or community." },
+        { id: "d3-m2", cat: "patience", text: "Wait your turn calmly today without interrupting while someone else is talking." }
       ]
     },
     {
-      day: 4, dateKey: "2026-12-24", label: "Dec 24", title: "Day 4: Calm Commander EQ",
+      day: 4, dateKey: "2026-12-24", label: "Dec 24", phase: 1, title: "Day 4: Sharing My Light",
+      anchor: "Because you know you are valued, you don't need to hide! You can share your ideas and joy with others.",
+      scenario: {
+        question: "Why do we practice Taekwondo and speaking?",
+        options: ["To prove we are better than others.", "To grow strong and share our gifts as a valued person!"],
+        correctIndex: 1,
+        feedback: "Exactly! Training helps you grow and serve—never to prove your worth."
+      },
       missions: [
-        { id: "d4-m1", cat: "eq", text: "If something feels hard or frustrating today, pause, count 1-2-3-4-5, and try again without getting upset." },
-        { id: "d4-m2", cat: "speaking", text: "Give a 30-second mini-talk at the dinner table: 'My favorite animal or rocket fact is...'" },
-        { id: "d4-m3", cat: "physical", text: "Jump & Stretch: 20 frog jumps for strong legs, 20-sec wall height stretch, and 10 TKD middle punches." }
+        { id: "d4-m1", cat: "speaking", text: "Give a 30-second mini-talk at the dinner table about something you enjoy." },
+        { id: "d4-m2", cat: "brave", text: "Walk tall with your shoulders back and introduce yourself to 1 person." }
       ]
     },
     {
-      day: 5, dateKey: "2026-12-25", label: "Dec 25", title: "Day 5: Joyful Appreciation",
+      day: 5, dateKey: "2026-12-25", label: "Dec 25", phase: 2, title: "Day 5: Steady Heart EQ",
+      anchor: "When something feels hard or frustrating, your worth doesn't drop. Pause, breathe, and steer your rocket calmly!",
       missions: [
-        { id: "d5-m1", cat: "appreciate", text: "Give 2 genuine compliments today—one to Adik/family and one to a friend or relative." },
-        { id: "d5-m2", cat: "esteem", text: "Join a group conversation or game without hiding behind Ayah or Ibu—stand beside them with a smile!" },
-        { id: "d5-m3", cat: "physical", text: "Agile Footwork: Side-shuffle between 2 pillows 10x, 15 star jumps, and hold a TKD ready stance (Joonbi) for 30 sec." }
+        { id: "d5-m1", cat: "eq", text: "If you feel frustrated today, pause, count 1-2-3-4-5, and use calm words instead of shouting." },
+        { id: "d5-m2", cat: "appreciate", text: "Tell Adik or a family member 2 specific things they did great today." }
       ]
     },
     {
-      day: 6, dateKey: "2026-12-26", label: "Dec 26", title: "Day 6: Brave Explorer Step",
+      day: 6, dateKey: "2026-12-26", label: "Dec 26", phase: 2, title: "Day 6: Unhurried Patience",
+      anchor: "Patience shows strength! You don't need to rush—good things grow step by step.",
       missions: [
-        { id: "d6-m1", cat: "brave", text: "Do 1 brave thing today: order your own food/drink, ask a question to an adult, or try something new!" },
-        { id: "d6-m2", cat: "patience", text: "Do one slow, careful activity (drawing, Lego, or writing) for 15 minutes without rushing." },
-        { id: "d6-m3", cat: "physical", text: "Height & Core: 20-sec bridge/superman stretch (3x), 10 squats, and 10 turning kicks (Dollyo Chagi)." }
+        { id: "d6-m1", cat: "patience", text: "Spend 15 minutes doing one careful activity (writing, drawing, or Lego) without rushing." },
+        { id: "d6-m2", cat: "brave", text: "Do 1 brave everyday thing: order your own food/drink or ask an adult a polite question." }
       ]
     },
     {
-      day: 7, dateKey: "2026-12-27", label: "Dec 27", title: "Day 7: One-Minute Stage",
+      day: 7, dateKey: "2026-12-27", label: "Dec 27", phase: 2, title: "Day 7: Lifting Others Up",
+      anchor: "Kids who know they are precious love cheering for others! Every praise you give makes the world brighter.",
+      scenario: {
+        question: "Your friend wins a game you wanted to win. What shows a steady, valued heart?",
+        options: ["Get mad and say the game was unfair.", "Smile, clap, and say 'Great job!'"],
+        correctIndex: 1,
+        feedback: "Awesome EQ! Cheering for others shows real confidence."
+      },
       missions: [
-        { id: "d7-m1", cat: "speaking", text: "Stand in front of your family and tell a 1-minute story with hand gestures and a proud voice." },
-        { id: "d7-m2", cat: "eq", text: "Notice when someone else looks tired or sad, and ask: 'Are you okay? Can I help?'" },
-        { id: "d7-m3", cat: "physical", text: "Poomsae Power: Practice your Taekwondo Poomsae 2x with loud Kihap, plus 20-sec tall sky reach!" }
+        { id: "d7-m1", cat: "eq", text: "Notice when someone looks tired or sad, and ask: 'Are you okay? Can I help?'" },
+        { id: "d7-m2", cat: "speaking", text: "Tell a 1-minute story to your family using hand gestures and a clear voice." }
       ]
     },
     {
-      day: 8, dateKey: "2026-12-28", label: "Dec 28", title: "Day 8: Community Star",
+      day: 8, dateKey: "2026-12-28", label: "Dec 28", phase: 2, title: "Day 8: Calm Under Pressure",
+      anchor: "Mistakes don't make you smaller—they are just fuel for learning!",
       missions: [
-        { id: "d8-m1", cat: "esteem", text: "Make eye contact and say 'Thank you!' clearly to a helper, neighbor, or shopkeeper today." },
-        { id: "d8-m2", cat: "appreciate", text: "Tell someone in your house 1 reason you are proud of them today." },
-        { id: "d8-m3", cat: "physical", text: "Agility Ladder / Line Hops: 20 fast zig-zag hops over a line, 15 jumping jacks, and 10 front kicks." }
+        { id: "d8-m1", cat: "eq", text: "When you make a mistake or lose a game today, smile and say: 'That's okay, I'll try again!'" },
+        { id: "d8-m2", cat: "patience", text: "Wait 3 quiet minutes without complaining when Ayah or Ibu is busy." }
       ]
     },
     {
-      day: 9, dateKey: "2026-12-29", label: "Dec 29", title: "Day 9: Cool-Headed Hero",
+      day: 9, dateKey: "2026-12-29", label: "Dec 29", phase: 3, title: "Day 9: Welcome in Community",
+      anchor: "You belong in your community! You don't need to hide behind Ayah or Ibu—your smile is a gift.",
       missions: [
-        { id: "d9-m1", cat: "eq", text: "When you lose a game or make a mistake today, smile and say 'Good game! I'll try again!'" },
-        { id: "d9-m2", cat: "patience", text: "Wait 3 full minutes quietly before asking for something when Ayah or Ibu is busy." },
-        { id: "d9-m3", cat: "physical", text: "Tall Posture & TKD: Walk 10 steps balancing a soft book on your head, then 10 blocks + 10 kicks!" }
+        { id: "d9-m1", cat: "esteem", text: "Join a group conversation or play with kids/neighbors without hiding—stand tall and smile!" },
+        { id: "d9-m2", cat: "appreciate", text: "Make eye contact and say 'Thank you!' clearly to a neighbor, helper, or shopkeeper." }
       ]
     },
     {
-      day: 10, dateKey: "2026-12-30", label: "Dec 30", title: "Day 10: Loud & Proud Presenter",
+      day: 10, dateKey: "2026-12-30", label: "Dec 30", phase: 3, title: "Day 10: My Voice Matters",
+      anchor: "Your thoughts and ideas are worth hearing. Speak clearly so people can enjoy what you have to say!",
       missions: [
-        { id: "d10-m1", cat: "speaking", text: "Explain something you learned (from a book, guitar, or chicken coop!) to Ayah & Ibu for 1 minute." },
-        { id: "d10-m2", cat: "brave", text: "Volunteer to go FIRST in a family game, reading turn, or chore today." },
-        { id: "d10-m3", cat: "physical", text: "Agile Rocket: 20 mountain climbers, 20-sec hanging/tip-toe stretch (3x), and 15-sec horse-riding stance." }
+        { id: "d10-m1", cat: "speaking", text: "Explain something you learned (from a book, guitar, or chicken coop) to Ayah & Ibu for 1 minute." },
+        { id: "d10-m2", cat: "brave", text: "Volunteer to go FIRST in a family game, reading turn, or prayer today." }
       ]
     },
     {
-      day: 11, dateKey: "2026-12-31", label: "Dec 31", title: "Day 11: Year-End Gratitude",
+      day: 11, dateKey: "2026-12-31", label: "Dec 31", phase: 3, title: "Day 11: Year-End Gratitude",
+      anchor: "Looking back with thankfulness makes your heart strong and joyful for the new year!",
       missions: [
-        { id: "d11-m1", cat: "appreciate", text: "Thank Ayah, Ibu, and Adik for 1 special memory from this year!" },
-        { id: "d11-m2", cat: "esteem", text: "Say 3 good things about yourself out loud ('I am brave, I am kind, I am growing stronger!')." },
-        { id: "d11-m3", cat: "physical", text: "TKD Year-End Blast: 10 front kicks, 10 turning kicks, 20 jumping jacks, and 30-sec tall stretch." }
+        { id: "d11-m1", cat: "appreciate", text: "Thank Ayah, Ibu, and Adik for 1 special memory from this year." },
+        { id: "d11-m2", cat: "esteem", text: "Say 3 true, good things about yourself out loud without shyness." }
       ]
     },
     {
-      day: 12, dateKey: "2027-01-01", label: "Jan 1", title: "Day 12: New Year Launch!",
+      day: 12, dateKey: "2027-01-01", label: "Jan 1", phase: 3, title: "Day 12: New Year Brave Voice",
+      anchor: "Happy New Year! Step into this year knowing you are valued, loved, and ready to shine.",
       missions: [
-        { id: "d12-m1", cat: "brave", text: "Share 1 big New Year goal out loud with your family in a strong, confident voice." },
-        { id: "d12-m2", cat: "patience", text: "Eat one meal slowly and mindfully today, chewing well and chatting nicely." },
-        { id: "d12-m3", cat: "physical", text: "Height & Bounce: 30 jump-rope bounces (or imaginary rope), 20-sec tall reach, and 1 Poomsae run." }
+        { id: "d12-m1", cat: "speaking", text: "Share 1 New Year goal out loud with your family in a strong, clear voice." },
+        { id: "d12-m2", cat: "patience", text: "Eat one meal slowly and mindfully today, listening well to others at the table." }
       ]
     },
     {
-      day: 13, dateKey: "2027-01-02", label: "Jan 2", title: "Day 13: Friendly Neighbor",
+      day: 13, dateKey: "2027-01-02", label: "Jan 2", phase: 4, title: "Day 13: Friendly & Brave",
+      anchor: "Real bravery is being friendly and kind even when you feel a little nervous.",
       missions: [
         { id: "d13-m1", cat: "esteem", text: "Start a friendly chat with a neighbor, cousin, or community friend ('Hi! How are you?')." },
-        { id: "d13-m2", cat: "eq", text: "Write or tell 1 way you stayed calm and strong when things didn't go your way today." },
-        { id: "d13-m3", cat: "physical", text: "Agility & Balance: Stand on 1 leg in TKD crane/kick hold for 10 sec each side, plus 15 frog jumps." }
+        { id: "d13-m2", cat: "eq", text: "Share 1 way you stayed calm and strong when something didn't go your way today." }
       ]
     },
     {
-      day: 14, dateKey: "2027-01-03", label: "Jan 3", title: "Day 14: Praise Champion",
+      day: 14, dateKey: "2027-01-03", label: "Jan 3", phase: 4, title: "Day 14: Show & Tell Star",
+      anchor: "You have practiced every day—your body, heart, and voice are growing stronger!",
       missions: [
-        { id: "d14-m1", cat: "appreciate", text: "Spot someone doing a good job today and praise them right away ('Wow, you did that so well!')." },
-        { id: "d14-m2", cat: "speaking", text: "Perform a 1-minute Show & Tell (pick any toy, drawing, or guitar chord) with clear eye contact." },
-        { id: "d14-m3", cat: "physical", text: "TKD Combo: 10x (Block + Punch + Front Kick) each side, plus 20-sec wall sky stretch (3x)." }
+        { id: "d14-m1", cat: "speaking", text: "Perform a 1-minute Show & Tell (pick any drawing, book, or guitar chord) with eye contact." },
+        { id: "d14-m2", cat: "appreciate", text: "Spot someone doing a good job today and praise them right away." }
       ]
     },
     {
-      day: 15, dateKey: "2027-01-04", label: "Jan 4", title: "Day 15: Patience & Courage",
+      day: 15, dateKey: "2027-01-04", label: "Jan 4", phase: 4, title: "Day 15: Courageous Heart",
+      anchor: "You don't need the world's applause to know you are awesome—you bring courage wherever you go!",
       missions: [
-        { id: "d15-m1", cat: "patience", text: "Wait calmly in a line or for your turn today without complaining once." },
-        { id: "d15-m2", cat: "brave", text: "Ask a clear question out loud in front of 3+ people (family or community)." },
-        { id: "d15-m3", cat: "physical", text: "Speed & Height: 3x 10-meter shuttle sprints (or fast room-to-room), 20-sec tall stretch, and Poomsae." }
+        { id: "d15-m1", cat: "brave", text: "Ask a clear, confident question out loud in front of 3+ people (family or community)." },
+        { id: "d15-m2", cat: "patience", text: "Wait calmly in a line or for your turn today without complaining once." }
       ]
     },
     {
-      day: 16, dateKey: "2027-01-05", label: "Jan 5", title: "Day 16: Camp Commander Finale!",
+      day: 16, dateKey: "2027-01-05", label: "Jan 5", phase: 4, title: "Day 16: Camp Commander Finale!",
+      anchor: "16 days complete! You are precious, brave, kind, and strong—keep shining every day!",
       missions: [
         { id: "d16-m1", cat: "speaking", text: "Graduation Speech: Stand tall in front of family and share the 3 best things you learned in Camp!" },
-        { id: "d16-m2", cat: "appreciate", text: "Give a big thank-you hug and praise to Ayah & Ibu for cheering you on all 16 days!" },
-        { id: "d16-m3", cat: "physical", text: "Final TKD Showcase: Perform your best Poomsae + 10 high kicks + 20-sec rocket sky stretch!" }
+        { id: "d16-m2", cat: "physical", text: "Final Taekwondo Showcase: Perform your best Poomsae with a loud Kihap!" }
       ]
     }
   ]

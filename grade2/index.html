@@ -809,36 +809,97 @@
           <div>
             <span class="section-tag tag-lavender">Pillar 5 • Dec 21 – Jan 5</span>
             <h1>Astronaut Training Camp</h1>
-            <p>16 days of missions to build EQ, Self-Esteem, Patience, Public Speaking, Appreciation, Bravery, and Physical Taekwondo strength!</p>
+            <p>You are precious as you are! Build your daily habits, calm breathing, brave voice, and Taekwondo strength over 16 days.</p>
           </div>
           <div class="routine-header-pills">
-            <div class="streak-pill camp-total-pill" id="camp-total-pill">0 / 48 Missions</div>
+            <div class="streak-pill camp-total-pill" id="camp-total-pill">0 Missions</div>
           </div>
         </div>
 
-        <!-- 7 Character & Physical Skill Meters -->
-        <section class="camp-skills-card" aria-labelledby="camp-skills-title">
-          <div class="camp-skills-head">
-            <div>
-              <span class="section-tag tag-teal">7 Superpowers</span>
-              <h2 id="camp-skills-title">My Training Camp Badges</h2>
+        <!-- Camp Sub-Tabs -->
+        <div class="camp-subtabs" role="tablist" aria-label="Training Camp sections">
+          <button type="button" class="filter-pill is-active" data-camp-tab="missions" role="tab" aria-selected="true">Daily Missions</button>
+          <button type="button" class="filter-pill" data-camp-tab="schedule" role="tab" aria-selected="false">30-Min Schedule</button>
+          <button type="button" class="filter-pill" data-camp-tab="growth" role="tab" aria-selected="false">16-Day Growth Sheet</button>
+        </div>
+
+        <!-- SUB-PANEL 1: DAILY MISSIONS -->
+        <div id="camp-panel-missions" class="camp-subpanel">
+          <!-- 4 Phases Overview -->
+          <div id="camp-phases-bar" class="camp-phases-bar"></div>
+
+          <!-- 16-Day Mission Calendar Strip -->
+          <div class="week-ribbon-card">
+            <div class="week-ribbon-head">
+              <strong id="camp-selected-day-label">Day 1 — Dec 21</strong>
+              <span class="week-ribbon-hint">Tap any camp day (Dec 21 – Jan 5) to view or check off today's habits</span>
             </div>
-            <span id="camp-days-completed-pill" class="streak-pill">0 / 16 Days Complete</span>
+            <div id="camp-days-strip" class="camp-days-strip" role="tablist" aria-label="16 Training Camp Days"></div>
           </div>
-          <div id="camp-skills-grid" class="camp-skills-grid"></div>
-        </section>
 
-        <!-- 16-Day Mission Calendar Strip -->
-        <div class="week-ribbon-card">
-          <div class="week-ribbon-head">
-            <strong id="camp-selected-day-label">Day 1 — Dec 21</strong>
-            <span class="week-ribbon-hint">Tap any camp day (Dec 21 – Jan 5) to view or check off missions</span>
-          </div>
-          <div id="camp-days-strip" class="camp-days-strip" role="tablist" aria-label="16 Training Camp Days"></div>
+          <!-- Guided Breathing Pacer -->
+          <section class="camp-breath-card" id="camp-breath-card" aria-label="Daily Rocket Breathing Pacer">
+            <div class="camp-breath-copy">
+              <span class="section-tag tag-teal">Daily Calm EQ</span>
+              <h2>Rocket Breath Pacer</h2>
+              <p id="camp-breath-status">Press Start for 3 calm rounds (Inhale 4s • Hold 2s • Exhale 4s). Finishes your Breathing habit automatically!</p>
+            </div>
+            <div class="camp-breath-stage">
+              <div class="camp-breath-orb" id="camp-breath-orb">
+                <span id="camp-breath-phase">Ready</span>
+              </div>
+              <button type="button" id="camp-breath-start-btn" class="btn btn-primary btn-sm">Start Rocket Breath</button>
+            </div>
+          </section>
+
+          <!-- Active Day Missions & Everyday 8 Habits Card -->
+          <section class="camp-day-card" id="camp-day-card" aria-live="polite"></section>
+
+          <!-- 7 Character & Physical Skill Meters -->
+          <section class="camp-skills-card" aria-labelledby="camp-skills-title" style="margin-top: 22px;">
+            <div class="camp-skills-head">
+              <div>
+                <span class="section-tag tag-teal">7 Superpowers</span>
+                <h2 id="camp-skills-title">My Training Camp Badges</h2>
+              </div>
+              <span id="camp-days-completed-pill" class="streak-pill">0 / 16 Days Complete</span>
+            </div>
+            <div id="camp-skills-grid" class="camp-skills-grid"></div>
+          </section>
         </div>
 
-        <!-- Active Day Missions Card -->
-        <section class="camp-day-card" id="camp-day-card" aria-live="polite"></section>
+        <!-- SUB-PANEL 2: 30-MIN DRAGGABLE SCHEDULE -->
+        <div id="camp-panel-schedule" class="camp-subpanel hidden">
+          <section class="camp-schedule-card" aria-labelledby="camp-schedule-title">
+            <div class="camp-skills-head">
+              <div>
+                <span class="section-tag tag-amber">30-Minute Intervals • Fixed Time on Left</span>
+                <h2 id="camp-schedule-title">My Daily Camp Schedule</h2>
+                <p class="card-sub">Type an activity, tap a quick chip, or drag any activity block to a new time slot. The time column on the left stays fixed!</p>
+              </div>
+              <button type="button" id="camp-schedule-clear-btn" class="btn btn-secondary btn-sm">Clear Empty / Reset</button>
+            </div>
+
+            <div class="camp-preset-chips" id="camp-preset-chips" aria-label="Draggable activity chips"></div>
+            <div id="camp-schedule-grid" class="camp-schedule-grid"></div>
+          </section>
+        </div>
+
+        <!-- SUB-PANEL 3: 16-DAY GROWTH RECORD SHEET -->
+        <div id="camp-panel-growth" class="camp-subpanel hidden">
+          <section class="camp-growth-card" aria-labelledby="camp-growth-title">
+            <div class="camp-skills-head">
+              <div>
+                <span class="section-tag tag-emerald">16-Day Progress Record</span>
+                <h2 id="camp-growth-title">Hizekiya's 16-Day Growth Sheet</h2>
+                <p class="card-sub">Look how your daily habits and character grow from Dec 21 to Jan 5!</p>
+              </div>
+              <button type="button" id="camp-print-growth-btn" class="btn btn-primary btn-sm no-print">Print Growth Sheet</button>
+            </div>
+            <div id="camp-growth-summary" class="camp-growth-summary"></div>
+            <div id="camp-growth-table-wrap" class="coop-record-table-wrap"></div>
+          </section>
+        </div>
       </section>
 
       <!-- VIEW 7: PRINTABLE WORKSHEET BOOK & REPORT -->
