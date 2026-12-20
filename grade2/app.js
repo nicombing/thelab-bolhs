@@ -22,6 +22,7 @@
   const CAMP_DAILY_HABITS = DATA.campDailyHabits || [];
   const CAMP_PHASES = DATA.campPhases || [];
   const CAMP_SPEAKING_STAGES = DATA.campSpeakingStages || [];
+  const CAMP_CORE_VALUES = DATA.campCoreValues || [];
   const CAMP_SCHEDULE_PRESETS = DATA.campSchedulePresets || [];
   const CAMP_DAYS = DATA.campDays || [];
   const CAMP_TIME_SLOTS = (() => {
@@ -2537,6 +2538,22 @@
 
     document.getElementById("camp-days-completed-pill").textContent = `${progress.doneDays} / ${progress.totalDays} Days Complete`;
     document.getElementById("camp-selected-day-label").textContent = `${activeDayObj.title} (${activeDayObj.label})`;
+
+    // 3 Core Parent Value Rules
+    const valuesBar = document.getElementById("camp-values-bar");
+    if (valuesBar) {
+      valuesBar.innerHTML = CAMP_CORE_VALUES.map(
+        (v) => `
+          <div class="camp-value-pill">
+            <span class="camp-value-num">${escapeHtml(v.num)}</span>
+            <div>
+              <strong>${escapeHtml(v.title)}</strong>
+              <p>${escapeHtml(v.desc)}</p>
+            </div>
+          </div>
+        `
+      ).join("");
+    }
 
     // 4-Phase Bar
     const phasesBar = document.getElementById("camp-phases-bar");

@@ -709,6 +709,12 @@ window.G2_DATA = {
     { stage: 3, minDay: 12, maxDay: 16, label: "Stage 3: Cousins, Aunts & Uncles", desc: "Present proudly to the whole extended family—you are precious & ready!" }
   ],
 
+  campCoreValues: [
+    { id: "independent", num: "1", title: "Be Independent", desc: "If friends don't want to play, enjoy playing by yourself! Do what is good for you without depending on others." },
+    { id: "grateful", num: "2", title: "Grateful, Not Jealous", desc: "Other people's life is not your life. Be thankful for what you have and enjoy your own journey!" },
+    { id: "leader", num: "3", title: "Be Yourself, Be a Leader", desc: "Never follow others into what is unfit for you. Stand firm as yourself—others will follow your good example!" }
+  ],
+
   campSchedulePresets: [
     "Breathing", "Devotion", "Praying for Others", "Jogging", "Exercise",
     "Taekwondo", "Coop Eggs", "Journaling", "10 Praises", "Reading",
@@ -745,10 +751,16 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 3, dateKey: "2026-12-23", label: "Dec 23", phase: 1, title: "Day 3: No Need to Compare",
-      anchor: "A rocket doesn't try to be a submarine. You were made to be Hizekiya—unique, valuable, and growing every day!",
+      day: 3, dateKey: "2026-12-23", label: "Dec 23", phase: 1, title: "Day 3: Independent & Happy",
+      anchor: "You are independent! If friends don't want to play with you, you can still have a great time doing what is good for you.",
+      scenario: {
+        question: "Some kids say 'We don't want to play with you right now.' What should you do?",
+        options: ["Feel ruined and let them control my whole day.", "Smile, do something fun on my own, and keep doing what's good for me!"],
+        correctIndex: 1,
+        feedback: "Yes! You are independent—your joy doesn't depend on anyone else's mood."
+      },
       missions: [
-        { id: "d3-m1", cat: "esteem", text: "Say 'Good morning!' or 'Hello!' first with a smile to someone in your neighborhood or community." },
+        { id: "d3-m1", cat: "esteem", text: "Spend 20 minutes happily doing an activity by yourself (reading, drawing, or guitar) without needing anyone else." },
         { id: "d3-m2", cat: "patience", text: "Wait your turn calmly today without interrupting while someone else is talking." }
       ]
     },
@@ -767,10 +779,16 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 5, dateKey: "2026-12-25", label: "Dec 25", phase: 2, title: "Day 5: Steady Heart EQ",
-      anchor: "When something feels hard or frustrating, your worth doesn't drop. Pause, breathe, and steer your rocket calmly!",
+      day: 5, dateKey: "2026-12-25", label: "Dec 25", phase: 2, title: "Day 5: Grateful, Never Jealous",
+      anchor: "Other people's life is not your life! Be grateful for what you have and enjoy it without jealousy.",
+      scenario: {
+        question: "A friend has a cool new gadget or something you don't have. What is the strongest mindset?",
+        options: ["Feel jealous and wish I had their life.", "Be happy for them and enjoy the blessings I already have!"],
+        correctIndex: 1,
+        feedback: "Awesome! Gratitude makes your heart rich and free from jealousy."
+      },
       missions: [
-        { id: "d5-m1", cat: "eq", text: "If you feel frustrated today, pause, count 1-2-3-4-5, and use calm words instead of shouting." },
+        { id: "d5-m1", cat: "eq", text: "Name 3 things in your life you are super grateful for today and enjoy them!" },
         { id: "d5-m2", cat: "appreciate", text: "Tell Adik or a family member 2 specific things they did great today." }
       ]
     },
@@ -805,10 +823,16 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 9, dateKey: "2026-12-29", label: "Dec 29", phase: 3, title: "Day 9: Welcome in Community",
-      anchor: "You belong in your community! You don't need to hide behind Ayah or Ibu—your smile is a gift.",
+      day: 9, dateKey: "2026-12-29", label: "Dec 29", phase: 3, title: "Day 9: Leader, Not a Follower",
+      anchor: "You don't need to follow others into what is unfit for you! Be yourself—and others may follow your good lead.",
+      scenario: {
+        question: "Some kids are teasing someone or doing something unsafe and say 'Come on, do it too!' What does a leader do?",
+        options: ["Follow them so I fit in.", "Say 'No thanks,' stay true to myself, and choose what is right!"],
+        correctIndex: 1,
+        feedback: "True leadership! You don't follow the crowd into what's wrong—you set a better example."
+      },
       missions: [
-        { id: "d9-m1", cat: "esteem", text: "Join a group conversation or play with kids/neighbors without hiding—stand tall and smile!" },
+        { id: "d9-m1", cat: "esteem", text: "Choose what is right for you today even if someone else wants to do something unhelpful." },
         { id: "d9-m2", cat: "appreciate", text: "Make eye contact and say 'Thank you!' clearly to a neighbor, helper, or shopkeeper." }
       ]
     },
