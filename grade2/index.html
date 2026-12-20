@@ -821,6 +821,7 @@
           <button type="button" class="filter-pill is-active" data-camp-tab="missions" role="tab" aria-selected="true">Daily Missions</button>
           <button type="button" class="filter-pill" data-camp-tab="schedule" role="tab" aria-selected="false">Schedule</button>
           <button type="button" class="filter-pill" data-camp-tab="growth" role="tab" aria-selected="false">16-Day Growth Sheet</button>
+          <button type="button" class="filter-pill" data-camp-tab="workshop" role="tab" aria-selected="false">Parent Workshop</button>
         </div>
 
         <!-- SUB-PANEL 1: DAILY MISSIONS -->
@@ -901,6 +902,21 @@
             </div>
             <div id="camp-growth-summary" class="camp-growth-summary"></div>
             <div id="camp-growth-table-wrap" class="coop-record-table-wrap"></div>
+          </section>
+        </div>
+
+        <!-- SUB-PANEL 4: PARENT WORKSHOP MATERIAL -->
+        <div id="camp-panel-workshop" class="camp-subpanel hidden">
+          <section class="camp-growth-card" aria-labelledby="camp-workshop-title">
+            <div class="camp-skills-head">
+              <div>
+                <span class="section-tag tag-rose">For Ayah &amp; Ibu to Share</span>
+                <h2 id="camp-workshop-title">Parent Workshop Guide (4 Phases)</h2>
+                <p class="card-sub">Ready-to-use scripts, object lessons, dinner-table questions, and materials for each 4-day phase.</p>
+              </div>
+              <button type="button" id="camp-print-workshop-btn" class="btn btn-primary btn-sm no-print">Print Workshop Guide</button>
+            </div>
+            <div id="camp-workshop-list" class="camp-workshop-list"></div>
           </section>
         </div>
       </section>

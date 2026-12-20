@@ -791,6 +791,61 @@ window.G2_DATA = {
     { id: "carpentry", label: "Carpentry Class", sub: "Wood, measuring & safe tools", icon: "🔨" }
   ],
 
+  campWorkshops: [
+    {
+      phase: 1,
+      title: "Workshop 1 (Days 1–4): You Are Precious — Breaking Made-Up Standards",
+      goal: "Help Hizekiya see how ads, trends, and teasing invent fake standards—and anchor his worth in who he is.",
+      script: "Say to Hizekiya: 'Before we start any mission, I want you to know a secret. Sometimes ads or people invent rules like you need expensive things or to be like everyone else to be cool. Those are made-up standards just to sell things or make people feel small. Your value is already 100% full—you are precious as you are, independent, and never need to be jealous of anyone else's life!'",
+      activity: "Object Lesson — The Price Tag Game: Put a plain cup and a shiny sticker on the table. Ask: 'If I put a Rp 1.000.000 sticker on this cup, did the cup change?' Explain that people's words or ads are just stickers—they never change Hizekiya's real value inside.",
+      questions: [
+        "Have you ever seen an ad or heard someone say you 'need' something to be cool?",
+        "If friends don't want to play, what is one fun thing you can enjoy independently?",
+        "What are 3 things in your life today that you feel thankful for?"
+      ],
+      prep: "Straws & tape, nails/bolts/scraps for Maker exercises, a quiet 05:00 wake-up routine."
+    },
+    {
+      phase: 2,
+      title: "Workshop 2 (Days 5–8): Steady Heart, Gratitude & Market Courage",
+      goal: "Practice EQ (calm breathing when frustrated), patience, praising others 10x, and speaking during real-world market transactions.",
+      script: "Say to Hizekiya: 'Because you know you are precious, you don't need to get angry when things go wrong or feel jealous when someone else wins. Today we practice steering our heart calmly with Rocket Breath, lifting others up with 10 praises, and speaking clearly when we buy things at the market!'",
+      activity: "Home Roleplay + Market Trip: Practice a 20-second cashier roleplay at home first ('Permisi, berapa harganya? Terima kasih!'), then let Hizekiya hand over the money and greet 5 people at the real market/store.",
+      questions: [
+        "When you felt frustrated today, how did Rocket Breath help your body?",
+        "Who did you praise today, and how did their face look when you said it?",
+        "How did it feel to pay at the market/store yourself?"
+      ],
+      prep: "Small cash for Hizekiya to hand to the cashier/seller, home podium/chair setup for Day 6+."
+    },
+    {
+      phase: 3,
+      title: "Workshop 3 (Days 9–12): Leader Not a Follower & Home Podium",
+      goal: "Build leadership (standing firm when others do what is unfit) and step onto the home podium to present what he reads or watches.",
+      script: "Say to Hizekiya: 'You don't need to follow the crowd when they do something unhelpful or unkind. Be yourself—stand firm in what is good, and others will follow your example! Your voice is worth hearing, so let's set up your podium and listen to your story.'",
+      activity: "The Home Podium / Pulpit Setup: Place a small table, music stand, or chair as a podium in the living room. Let the whole house sit as an encouraging audience while Hizekiya presents his 1-minute reading or video summary.",
+      questions: [
+        "What does a leader do when friends try to pull them into something wrong?",
+        "What was the most interesting part of the story or video you summarized today?",
+        "Which part of your classes (English, Music, Crochet, Cooking, Drawing, Carpentry) did you enjoy most?"
+      ],
+      prep: "Home podium/pulpit spot, yarn & crochet hook, drawing paper, kitchen ingredients for Cooking Class."
+    },
+    {
+      phase: 4,
+      title: "Workshop 4 (Days 13–16): Community Confidence & Graduation Showcase",
+      goal: "Bring everything together—speaking to cousins, aunts, and uncles, Taekwondo showcase, and celebrating 16 days of growth.",
+      script: "Say to Hizekiya: 'Look at your 16-Day Growth Sheet! You woke up early, practiced Taekwondo, jogging, Sudoku, breathing, journaling, devotion, praying, greeting people, and praising others. You are ready to share your voice with cousins, aunts, and uncles—not to show off, but because you are a valued young leader!'",
+      activity: "Family Showcase Night: Gather cousins, aunts, and uncles (in person or video call). Hizekiya presents his favorite book/video summary from the podium and demonstrates his Taekwondo Poomsae.",
+      questions: [
+        "Which habit on your 16-Day Growth Sheet are you most proud of?",
+        "What is one way you grew braver from Day 1 to Day 16?",
+        "Who can you thank or encourage today?"
+      ],
+      prep: "Print the 16-Day Growth Sheet, prepare Taekwondo uniform/space, invite extended family for his speech."
+    }
+  ],
+
   campDays: [
     {
       day: 1, dateKey: "2026-12-21", label: "Dec 21", phase: 1, title: "Day 1: You Are Precious",

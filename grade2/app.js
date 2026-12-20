@@ -24,6 +24,7 @@
   const CAMP_SPEAKING_STAGES = DATA.campSpeakingStages || [];
   const CAMP_CORE_VALUES = DATA.campCoreValues || [];
   const CAMP_CLASSES = DATA.campClasses || [];
+  const CAMP_WORKSHOPS = DATA.campWorkshops || [];
   const CAMP_CREATIVITY_CHALLENGES = DATA.campCreativityChallenges || [];
   const CAMP_SUDOKU_SOLUTIONS = DATA.campSudokuSolutions || [];
   const CAMP_SUDOKU_MASKS = DATA.campSudokuMasks || [];
@@ -2560,6 +2561,36 @@
     }
   }
 
+  function renderCampWorkshop() {
+    const listEl = document.getElementById("camp-workshop-list");
+    listEl.innerHTML = CAMP_WORKSHOPS.map(
+      (w) => `
+        <article class="camp-workshop-card">
+          <div class="camp-workshop-head">
+            <span class="section-tag tag-lavender">Phase ${w.phase}</span>
+            <h3>${escapeHtml(w.title)}</h3>
+            <p class="camp-workshop-goal"><strong>Goal:</strong> ${escapeHtml(w.goal)}</p>
+          </div>
+          <div class="camp-workshop-block is-script">
+            <strong>What to Share (Parent Script):</strong>
+            <p>${escapeHtml(w.script)}</p>
+          </div>
+          <div class="camp-workshop-block">
+            <strong>Hands-On Activity / Object Lesson:</strong>
+            <p>${escapeHtml(w.activity)}</p>
+          </div>
+          <div class="camp-workshop-block">
+            <strong>Dinner-Table Discussion Questions:</strong>
+            <ul>${w.questions.map((q) => `<li>${escapeHtml(q)}</li>`).join("")}</ul>
+          </div>
+          <div class="camp-workshop-prep">
+            <strong>Prep &amp; Materials:</strong> ${escapeHtml(w.prep)}
+          </div>
+        </article>
+      `
+    ).join("");
+  }
+
   function renderCamp() {
     renderTopbar();
 
@@ -2572,6 +2603,7 @@
     document.getElementById("camp-panel-missions").classList.toggle("hidden", activeCampTab !== "missions");
     document.getElementById("camp-panel-schedule").classList.toggle("hidden", activeCampTab !== "schedule");
     document.getElementById("camp-panel-growth").classList.toggle("hidden", activeCampTab !== "growth");
+    document.getElementById("camp-panel-workshop").classList.toggle("hidden", activeCampTab !== "workshop");
 
     const progress = getCampProgress();
     document.getElementById("camp-total-pill").textContent = `${progress.doneMissions} / ${progress.totalMissions} Done`;
@@ -2582,6 +2614,10 @@
     }
     if (activeCampTab === "growth") {
       renderCampGrowthSheet();
+      return;
+    }
+    if (activeCampTab === "workshop") {
+      renderCampWorkshop();
       return;
     }
 
@@ -3189,6 +3225,10 @@
     });
 
     document.getElementById("camp-print-growth-btn").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("camp-print-workshop-btn").addEventListener("click", () => {
       window.print();
     });
 
