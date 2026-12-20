@@ -3533,6 +3533,45 @@ textarea {
   white-space: nowrap;
 }
 
+.camp-speak-stage {
+  background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+  border: 2px solid #93c5fd;
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  margin-bottom: 20px;
+}
+
+.camp-speak-stage.is-presented {
+  background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%);
+  border-color: var(--accent-emerald-border);
+}
+
+.camp-speak-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.camp-speak-head h3 {
+  margin: 6px 0 4px;
+  font-size: 1.15rem;
+}
+
+.camp-speak-affirm {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #0369a1;
+}
+
+.camp-speak-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 /* Sub-tabs & 4-Phase Bar */
 .camp-subtabs {
   display: flex;

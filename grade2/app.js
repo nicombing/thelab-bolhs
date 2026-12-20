@@ -190,6 +190,9 @@
       praiseCount: 0,
       anchorRead: false,
       scenarioChoice: null,
+      bookTitle: "",
+      bookSummary: "",
+      presented: false,
       reflection: "",
       parentAffirmation: "",
       coachChecked: false
@@ -304,6 +307,9 @@
             praiseCount: Math.max(0, Math.min(10, Number(entry.praiseCount) || 0)),
             anchorRead: Boolean(entry.anchorRead),
             scenarioChoice: typeof entry.scenarioChoice === "number" ? entry.scenarioChoice : null,
+            bookTitle: String(entry.bookTitle || ""),
+            bookSummary: String(entry.bookSummary || ""),
+            presented: Boolean(entry.presented),
             reflection: String(entry.reflection || ""),
             parentAffirmation: String(entry.parentAffirmation || ""),
             coachChecked: Boolean(entry.coachChecked)
@@ -444,6 +450,12 @@
       if (dayObj.missions.length > 0 && dayDoneCount === dayObj.missions.length && dayHabitsDone === CAMP_DAILY_HABITS.length) {
         doneDays += 1;
       }
+      if (log.presented) {
+        doneMissions += 1;
+        if (catDone.speaking !== undefined) catDone.speaking += 1;
+      }
+      totalMissions += 1;
+      if (catTotals.speaking !== undefined) catTotals.speaking += 1;
     });
 
     return { totalMissions, doneMissions, doneDays, totalDays: CAMP_DAYS.length, catTotals, catDone, habitDone };
@@ -2711,6 +2723,30 @@
         <div class="camp-missions-list">${missionsHtml}</div>
       </div>
 
+      <!-- Read, Summarize & Present (Public Speaking Stage) -->
+      <div class="camp-speak-stage ${dayLog.presented ? "is-presented" : ""}">
+        <div class="camp-speak-head">
+          <div>
+            <span class="section-tag tag-sky">Public Speaking • Read, Summarize &amp; Present</span>
+            <h3>Share What You Read Out Loud</h3>
+            <p class="camp-speak-affirm">You are precious and good enough to speak in public! Read a story, write a short summary, and present it to your family.</p>
+          </div>
+          <button type="button" id="camp-present-btn" class="btn ${dayLog.presented ? "btn-primary" : "btn-secondary"} btn-sm" aria-pressed="${Boolean(dayLog.presented)}">
+            ${dayLog.presented ? "✓ I Presented Out Loud!" : "I Presented Out Loud!"}
+          </button>
+        </div>
+        <div class="camp-speak-fields">
+          <div class="form-field">
+            <label for="camp-book-title-input">Book / Story I Read Today</label>
+            <input type="text" id="camp-book-title-input" class="text-input" value="${escapeHtml(dayLog.bookTitle || "")}" placeholder="Example: Frog and Toad, or my favorite storybook...">
+          </div>
+          <div class="form-field">
+            <label for="camp-book-summary-input">My Summary (1. Who is in it? 2. What happened? 3. What did I like?)</label>
+            <textarea id="camp-book-summary-input" class="mini-textarea" rows="3" placeholder="Today I read about...">${escapeHtml(dayLog.bookSummary || "")}</textarea>
+          </div>
+        </div>
+      </div>
+
       <div class="camp-reflection-row">
         <div class="form-field" style="flex:1;">
           <label for="camp-reflection-input">My Bravest or Best Moment Today</label>
@@ -2772,6 +2808,22 @@
         saveState();
         renderCamp();
       });
+    });
+
+    document.getElementById("camp-book-title-input").addEventListener("input", (e) => {
+      dayLog.bookTitle = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("camp-book-summary-input").addEventListener("input", (e) => {
+      dayLog.bookSummary = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("camp-present-btn").addEventListener("click", () => {
+      dayLog.presented = !dayLog.presented;
+      saveState();
+      renderCamp();
     });
 
     document.getElementById("camp-reflection-input").addEventListener("input", (e) => {
