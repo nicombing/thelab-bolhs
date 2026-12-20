@@ -23,6 +23,9 @@
   const CAMP_PHASES = DATA.campPhases || [];
   const CAMP_SPEAKING_STAGES = DATA.campSpeakingStages || [];
   const CAMP_CORE_VALUES = DATA.campCoreValues || [];
+  const CAMP_CREATIVITY_CHALLENGES = DATA.campCreativityChallenges || [];
+  const CAMP_SUDOKU_SOLUTIONS = DATA.campSudokuSolutions || [];
+  const CAMP_SUDOKU_MASKS = DATA.campSudokuMasks || [];
   const CAMP_SCHEDULE_PRESETS = DATA.campSchedulePresets || [];
   const CAMP_DAYS = DATA.campDays || [];
   const CAMP_TIME_SLOTS = (() => {
@@ -47,6 +50,8 @@
   let coopLastAnimatedBox = null;
   let campSelectedDateKey = getInitialCampDateKey();
   let activeCampTab = "missions";
+  let selectedSudokuCell = null;
+  let sudokuFeedbackMsg = "";
   let breathTimer = null;
   let breathRunning = false;
   let currentTaskId = null;
@@ -196,6 +201,10 @@
       bookTitle: "",
       bookSummary: "",
       presented: false,
+      creativityBuilt: "",
+      creativityDone: false,
+      sudokuGrid: null,
+      sudokuSolved: false,
       reflection: "",
       parentAffirmation: "",
       coachChecked: false
@@ -314,6 +323,10 @@
             bookTitle: String(entry.bookTitle || ""),
             bookSummary: String(entry.bookSummary || ""),
             presented: Boolean(entry.presented),
+            creativityBuilt: String(entry.creativityBuilt || ""),
+            creativityDone: Boolean(entry.creativityDone),
+            sudokuGrid: Array.isArray(entry.sudokuGrid) && entry.sudokuGrid.length === 16 ? entry.sudokuGrid.map((n) => Math.max(0, Math.min(4, Number(n) || 0))) : null,
+            sudokuSolved: Boolean(entry.sudokuSolved),
             reflection: String(entry.reflection || ""),
             parentAffirmation: String(entry.parentAffirmation || ""),
             coachChecked: Boolean(entry.coachChecked)
@@ -2637,6 +2650,8 @@
     strip.querySelectorAll("[data-camp-day]").forEach((btn) => {
       btn.addEventListener("click", () => {
         campSelectedDateKey = btn.dataset.campDay;
+        selectedSudokuCell = null;
+        sudokuFeedbackMsg = "";
         renderCamp();
       });
     });
@@ -2766,8 +2781,47 @@
 
       <!-- Everyday Core Habits -->
       <div class="camp-section-block">
-        <h3>9 Everyday Core Habits (All 16 Days)</h3>
+        <h3>10 Everyday Core Habits (All 16 Days)</h3>
         <div class="camp-habits-grid">${dailyHabitsHtml}</div>
+      </div>
+
+      <!-- Creativity Maker Challenge & Daily Brain Exercise (Sudoku) -->
+      <div class="camp-dual-grid">
+        <div class="camp-maker-box ${dayLog.creativityDone ? "is-done" : ""}">
+          <div class="camp-maker-head">
+            <div>
+              <span class="section-tag tag-peach">Creativity Exercise • Build From Scraps</span>
+              <h3>Today's Maker Challenge</h3>
+            </div>
+            <button type="button" id="camp-maker-btn" class="btn ${dayLog.creativityDone ? "btn-primary" : "btn-secondary"} btn-sm" aria-pressed="${Boolean(dayLog.creativityDone)}">
+              ${dayLog.creativityDone ? "✓ Built It!" : "Mark Built"}
+            </button>
+          </div>
+          <p class="camp-maker-prompt">${escapeHtml(CAMP_CREATIVITY_CHALLENGES[(activeDayObj.day - 1) % CAMP_CREATIVITY_CHALLENGES.length] || "Build something creative from straws, bolts, or scraps!")}</p>
+          <input type="text" id="camp-maker-input" class="text-input" value="${escapeHtml(dayLog.creativityBuilt || "")}" placeholder="What did you build today?">
+        </div>
+
+        <div class="camp-sudoku-box ${dayLog.sudokuSolved ? "is-solved" : ""}" id="camp-sudoku-box">
+          <div class="camp-maker-head">
+            <div>
+              <span class="section-tag tag-lavender">Brain Exercise • Easy 4×4 Sudoku</span>
+              <h3>Daily Sudoku Challenge</h3>
+            </div>
+            <span class="streak-pill">${dayLog.sudokuSolved ? "★ Solved!" : "Fill 1–4"}</span>
+          </div>
+          <div class="camp-sudoku-wrap">
+            <div class="camp-sudoku-grid" id="camp-sudoku-grid"></div>
+            <div class="camp-sudoku-pad">
+              <button type="button" class="camp-num-btn" data-sudoku-num="1">1</button>
+              <button type="button" class="camp-num-btn" data-sudoku-num="2">2</button>
+              <button type="button" class="camp-num-btn" data-sudoku-num="3">3</button>
+              <button type="button" class="camp-num-btn" data-sudoku-num="4">4</button>
+              <button type="button" class="camp-num-btn camp-num-clear" data-sudoku-num="0">Clear</button>
+              <button type="button" id="camp-sudoku-check-btn" class="btn btn-primary btn-sm">Check Sudoku</button>
+            </div>
+          </div>
+          <p class="camp-sudoku-fb" id="camp-sudoku-fb">${escapeHtml(sudokuFeedbackMsg || (dayLog.sudokuSolved ? "Awesome brain power! Today's Sudoku is solved!" : "Tap a blank square, then tap 1, 2, 3, or 4. Every row, column, and 2×2 box needs 1–4!"))}</p>
+        </div>
       </div>
 
       <!-- Phase Theme Missions -->
@@ -2903,6 +2957,90 @@
       dayLog.coachChecked = !dayLog.coachChecked;
       saveState();
       renderCamp();
+    });
+
+    // Creativity Maker handlers
+    document.getElementById("camp-maker-input").addEventListener("input", (e) => {
+      dayLog.creativityBuilt = e.target.value;
+      saveState();
+    });
+    document.getElementById("camp-maker-btn").addEventListener("click", () => {
+      dayLog.creativityDone = !dayLog.creativityDone;
+      saveState();
+      renderCamp();
+    });
+
+    // Daily 4x4 Easy Sudoku render & handlers
+    const pIdx = (activeDayObj.day - 1) % Math.max(1, CAMP_SUDOKU_SOLUTIONS.length);
+    const sol = CAMP_SUDOKU_SOLUTIONS[pIdx] || [1,2,3,4, 3,4,1,2, 2,1,4,3, 4,3,2,1];
+    const mask = CAMP_SUDOKU_MASKS[pIdx] || [1,0,1,0, 0,1,0,1, 1,0,0,1, 0,1,1,0];
+    if (!Array.isArray(dayLog.sudokuGrid) || dayLog.sudokuGrid.length !== 16) {
+      dayLog.sudokuGrid = sol.map((v, i) => (mask[i] ? v : 0));
+    }
+    const sudokuGridEl = document.getElementById("camp-sudoku-grid");
+    const renderSudokuCells = (wrongIndices) => {
+      const wrongSet = new Set(wrongIndices || []);
+      sudokuGridEl.innerHTML = dayLog.sudokuGrid
+        .map((val, idx) => {
+          const isGiven = Boolean(mask[idx]);
+          const isSel = selectedSudokuCell === idx;
+          const isWrong = wrongSet.has(idx);
+          const col = idx % 4;
+          const row = Math.floor(idx / 4);
+          const cls = [
+            "sudoku-cell",
+            isGiven ? "is-given" : "is-editable",
+            isSel ? "is-selected" : "",
+            isWrong ? "is-wrong" : "",
+            col === 1 ? "box-right" : "",
+            row === 1 ? "box-bottom" : ""
+          ]
+            .filter(Boolean)
+            .join(" ");
+          return `<button type="button" class="${cls}" data-sudoku-idx="${idx}" ${isGiven ? "disabled" : ""}>${val > 0 ? val : ""}</button>`;
+        })
+        .join("");
+
+      sudokuGridEl.querySelectorAll("[data-sudoku-idx]").forEach((cellBtn) => {
+        cellBtn.addEventListener("click", () => {
+          selectedSudokuCell = Number(cellBtn.dataset.sudokuIdx);
+          renderSudokuCells(wrongIndices);
+        });
+      });
+    };
+    renderSudokuCells([]);
+
+    dayCard.querySelectorAll("[data-sudoku-num]").forEach((numBtn) => {
+      numBtn.addEventListener("click", () => {
+        if (selectedSudokuCell === null || mask[selectedSudokuCell]) {
+          selectedSudokuCell = dayLog.sudokuGrid.findIndex((v, i) => !mask[i] && v === 0);
+          if (selectedSudokuCell < 0) selectedSudokuCell = dayLog.sudokuGrid.findIndex((_, i) => !mask[i]);
+        }
+        if (selectedSudokuCell === null || selectedSudokuCell < 0 || mask[selectedSudokuCell]) return;
+        dayLog.sudokuGrid[selectedSudokuCell] = Number(numBtn.dataset.sudokuNum);
+        dayLog.sudokuSolved = false;
+        sudokuFeedbackMsg = "";
+        saveState();
+        renderSudokuCells([]);
+      });
+    });
+
+    document.getElementById("camp-sudoku-check-btn").addEventListener("click", () => {
+      const wrong = [];
+      for (let i = 0; i < 16; i += 1) {
+        if (dayLog.sudokuGrid[i] !== sol[i]) wrong.push(i);
+      }
+      if (wrong.length === 0) {
+        dayLog.sudokuSolved = true;
+        dayLog.dailyHabits.sudoku = true;
+        sudokuFeedbackMsg = "★ Awesome! You solved today's Sudoku and earned your Brain Exercise star!";
+        saveState();
+        renderCamp();
+      } else {
+        sudokuFeedbackMsg = "Almost! Check the highlighted pink squares and try again.";
+        renderSudokuCells(wrong);
+        document.getElementById("camp-sudoku-fb").textContent = sudokuFeedbackMsg;
+      }
     });
   }
 

@@ -694,7 +694,8 @@ window.G2_DATA = {
     { id: "devotion", label: "Devotion", sub: "Quiet time & truth", icon: "📖" },
     { id: "praying", label: "Praying for Others", sub: "Pray for family & friends", icon: "🙏" },
     { id: "praise10", label: "10 Praises", sub: "Appreciate others 10x", icon: "💛", target: 10 },
-    { id: "greet5", label: "Greet 5 People", sub: "Smile & say hello 5x", icon: "👋", target: 5 }
+    { id: "greet5", label: "Greet 5 People", sub: "Smile & say hello 5x", icon: "👋", target: 5 },
+    { id: "sudoku", label: "Daily Sudoku", sub: "Easy 4×4 brain puzzle", icon: "🧩" }
   ],
 
   campPhases: [
@@ -714,6 +715,63 @@ window.G2_DATA = {
     { id: "independent", num: "1", title: "Be Independent", desc: "If friends don't want to play, enjoy playing by yourself! Do what is good for you without depending on others." },
     { id: "grateful", num: "2", title: "Grateful, Not Jealous", desc: "Other people's life is not your life. Be thankful for what you have and enjoy your own journey!" },
     { id: "leader", num: "3", title: "Be Yourself, Be a Leader", desc: "Never follow others into what is unfit for you. Stand firm as yourself—others will follow your good example!" }
+  ],
+
+  campCreativityChallenges: [
+    "Straws & Tape: Build the tallest rocket tower or a strong bridge using drinking straws!",
+    "Nails, Bolts & Scraps: Build a cool robot, vehicle, or sculpture out of nails, bolts, and scraps!",
+    "Cardboard & Tubes: Build a space helmet, ramp, or mini house from scrap cardboard!",
+    "Bottle Caps & Paper: Create a board game or rocket launchpad using bottle caps!",
+    "Straws & Rubber Bands: Build a moving catapult or geometric dome out of straws!",
+    "Nails, Washers & Wood Scraps: Design a working spinner, balance scale, or animal figure!",
+    "Popsicle Sticks / Twigs: Build a sturdy bridge that can hold a small toy!",
+    "Paperclips & Foil: Sculpt an astronaut, airplane, or satellite from foil and clips!",
+    "Straws & Plastic Cup: Build a wind-powered car or rocket glider!",
+    "Bolts, Nuts & Wire/String: Make a mini crane or hanging mobile from hardware scraps!",
+    "Cardboard & Straws: Build a marble maze with twists and turns!",
+    "Natural Scraps (Leaves, Pebbles, Twigs): Create a nature collage or mini village!",
+    "Straws & Tape Challenge: Build a 3D cube or pyramid strong enough to hold a book!",
+    "Nails, Bolts & Scraps Part 2: Invent a useful desk organizer or helper tool!",
+    "Recycled Bottle Rocket: Turn an empty bottle and paper scraps into an Artemis rocket!",
+    "Master Maker Finale: Combine straws, scraps, or bolts to build your dream invention!"
+  ],
+
+  campSudokuSolutions: [
+    [1,2,3,4, 3,4,1,2, 2,1,4,3, 4,3,2,1],
+    [2,1,4,3, 4,3,2,1, 1,2,3,4, 3,4,1,2],
+    [3,4,1,2, 1,2,3,4, 4,3,2,1, 2,1,4,3],
+    [4,3,2,1, 2,1,4,3, 3,4,1,2, 1,2,3,4],
+    [1,3,2,4, 4,2,1,3, 2,4,3,1, 3,1,4,2],
+    [2,4,1,3, 3,1,2,4, 1,3,4,2, 4,2,3,1],
+    [3,1,4,2, 2,4,3,1, 4,2,1,3, 1,3,2,4],
+    [4,2,3,1, 1,3,4,2, 3,1,2,4, 2,4,1,3],
+    [1,4,2,3, 2,3,1,4, 4,1,3,2, 3,2,4,1],
+    [2,3,1,4, 1,4,2,3, 3,2,4,1, 4,1,3,2],
+    [3,2,4,1, 4,1,3,2, 2,3,1,4, 1,4,2,3],
+    [4,1,3,2, 3,2,4,1, 1,4,2,3, 2,3,1,4],
+    [1,2,4,3, 3,4,2,1, 2,1,3,4, 4,3,1,2],
+    [2,1,3,4, 4,3,1,2, 1,2,4,3, 3,4,2,1],
+    [3,4,2,1, 1,2,4,3, 4,3,1,2, 2,1,3,4],
+    [4,3,1,2, 2,1,3,4, 3,4,2,1, 1,2,4,3]
+  ],
+
+  campSudokuMasks: [
+    [1,0,1,0, 0,1,0,1, 1,0,0,1, 0,1,1,0],
+    [0,1,0,1, 1,0,1,0, 0,1,1,0, 1,0,0,1],
+    [1,0,0,1, 0,1,1,0, 1,0,1,0, 0,1,0,1],
+    [0,1,1,0, 1,0,0,1, 0,1,0,1, 1,0,1,0],
+    [1,1,0,0, 0,0,1,1, 1,0,1,0, 0,1,0,1],
+    [0,0,1,1, 1,1,0,0, 0,1,0,1, 1,0,1,0],
+    [1,0,1,0, 0,1,0,1, 0,1,1,0, 1,0,0,1],
+    [0,1,0,1, 1,0,1,0, 1,0,0,1, 0,1,1,0],
+    [1,0,0,1, 1,0,1,0, 0,1,0,1, 0,1,1,0],
+    [0,1,1,0, 0,1,0,1, 1,0,1,0, 1,0,0,1],
+    [1,0,1,0, 1,0,0,1, 0,1,1,0, 0,1,0,1],
+    [0,1,0,1, 0,1,1,0, 1,0,0,1, 1,0,1,0],
+    [1,1,0,0, 0,1,0,1, 1,0,1,0, 0,0,1,1],
+    [0,0,1,1, 1,0,1,0, 0,1,0,1, 1,1,0,0],
+    [1,0,1,0, 0,0,1,1, 1,1,0,0, 0,1,0,1],
+    [0,1,0,1, 1,1,0,0, 0,0,1,1, 1,0,1,0]
   ],
 
   campSchedulePresets: [
