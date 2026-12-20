@@ -25,7 +25,7 @@
   const CAMP_DAYS = DATA.campDays || [];
   const CAMP_TIME_SLOTS = (() => {
     const slots = [];
-    for (let h = 6; h <= 21; h += 1) {
+    for (let h = 5; h <= 21; h += 1) {
       slots.push(`${String(h).padStart(2, "0")}:00`);
       if (h < 21) slots.push(`${String(h).padStart(2, "0")}:30`);
     }
@@ -2228,9 +2228,25 @@
     const grid = document.getElementById("camp-schedule-grid");
     grid.innerHTML = CAMP_TIME_SLOTS.map((slot, idx) => {
       const val = state.campSchedule[slot] || "";
+      const lightCls =
+        slot === "05:00"
+          ? "is-predawn"
+          : slot === "05:30"
+          ? "is-dawn"
+          : slot === "06:00"
+          ? "is-sunrise"
+          : "";
+      const timeLabel =
+        slot === "05:00"
+          ? `🌙 ${slot}`
+          : slot === "05:30"
+          ? `✨ ${slot}`
+          : slot === "06:00"
+          ? `🌅 ${slot}`
+          : slot;
       return `
         <div class="camp-sched-row" data-sched-slot="${slot}">
-          <div class="camp-sched-time">${slot}</div>
+          <div class="camp-sched-time ${lightCls}">${timeLabel}</div>
           <div class="camp-sched-cell ${val ? "has-activity" : ""}" data-drop-slot="${slot}" ${val ? 'draggable="true"' : ""}>
             ${val ? '<span class="camp-drag-handle" title="Drag to another time" aria-hidden="true">⋮⋮</span>' : ""}
             <input type="text" class="camp-sched-input" data-input-slot="${slot}" value="${escapeHtml(val)}" placeholder="Empty — type or drag an activity here">
