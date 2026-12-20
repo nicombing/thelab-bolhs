@@ -693,7 +693,8 @@ window.G2_DATA = {
     { id: "journaling", label: "Journaling", sub: "Write today's thoughts", icon: "📓" },
     { id: "devotion", label: "Devotion", sub: "Quiet time & truth", icon: "📖" },
     { id: "praying", label: "Praying for Others", sub: "Pray for family & friends", icon: "🙏" },
-    { id: "praise10", label: "10 Praises", sub: "Appreciate others 10x", icon: "💛", target: 10 }
+    { id: "praise10", label: "10 Praises", sub: "Appreciate others 10x", icon: "💛", target: 10 },
+    { id: "greet5", label: "Greet 5 People", sub: "Smile & say hello 5x", icon: "👋", target: 5 }
   ],
 
   campPhases: [
@@ -797,7 +798,7 @@ window.G2_DATA = {
       anchor: "Patience shows strength! You don't need to rush—good things grow step by step.",
       missions: [
         { id: "d6-m1", cat: "patience", text: "Spend 15 minutes doing one careful activity (writing, drawing, or Lego) without rushing." },
-        { id: "d6-m2", cat: "brave", text: "Do 1 brave everyday thing: order your own food/drink or ask an adult a polite question." }
+        { id: "d6-m2", cat: "brave", text: "Market / Store Transaction: Pay at the cashier or market stall yourself—ask the price, hand the money, and say 'Thank you!' with eye contact!" }
       ]
     },
     {
@@ -815,11 +816,11 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 8, dateKey: "2026-12-28", label: "Dec 28", phase: 2, title: "Day 8: Calm Under Pressure",
+      day: 8, dateKey: "2026-12-28", label: "Dec 28", phase: 2, title: "Day 8: Market & Calm Heart",
       anchor: "Mistakes don't make you smaller—they are just fuel for learning!",
       missions: [
         { id: "d8-m1", cat: "eq", text: "When you make a mistake or lose a game today, smile and say: 'That's okay, I'll try again!'" },
-        { id: "d8-m2", cat: "patience", text: "Wait 3 quiet minutes without complaining when Ayah or Ibu is busy." }
+        { id: "d8-m2", cat: "speaking", text: "Market / Shop Helper: Speak clearly to the seller/cashier to ask for an item or make the payment when Ayah/Ibu buys something!" }
       ]
     },
     {
@@ -880,7 +881,7 @@ window.G2_DATA = {
       day: 15, dateKey: "2027-01-04", label: "Jan 4", phase: 4, title: "Day 15: Courageous Heart",
       anchor: "You don't need the world's applause to know you are awesome—you bring courage wherever you go!",
       missions: [
-        { id: "d15-m1", cat: "brave", text: "Ask a clear, confident question out loud in front of 3+ people (family or community)." },
+        { id: "d15-m1", cat: "brave", text: "Real-World Confidence: Handle a market/store payment or ask a clear question out loud in front of 3+ people!" },
         { id: "d15-m2", cat: "patience", text: "Wait calmly in a line or for your turn today without complaining once." }
       ]
     },

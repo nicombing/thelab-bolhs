@@ -190,6 +190,7 @@
       doneIds: [],
       dailyHabits: {},
       praiseCount: 0,
+      greetCount: 0,
       anchorRead: false,
       scenarioChoice: null,
       bookTitle: "",
@@ -307,6 +308,7 @@
             doneIds: Array.isArray(entry.doneIds) ? entry.doneIds.map(String) : [],
             dailyHabits: entry.dailyHabits && typeof entry.dailyHabits === "object" ? Object.assign({}, entry.dailyHabits) : {},
             praiseCount: Math.max(0, Math.min(10, Number(entry.praiseCount) || 0)),
+            greetCount: Math.max(0, Math.min(5, Number(entry.greetCount) || 0)),
             anchorRead: Boolean(entry.anchorRead),
             scenarioChoice: typeof entry.scenarioChoice === "number" ? entry.scenarioChoice : null,
             bookTitle: String(entry.bookTitle || ""),
@@ -405,6 +407,9 @@
     if (habit.id === "praise10") {
       return Boolean((log.dailyHabits && log.dailyHabits.praise10) || (log.praiseCount || 0) >= 10);
     }
+    if (habit.id === "greet5") {
+      return Boolean((log.dailyHabits && log.dailyHabits.greet5) || (log.greetCount || 0) >= 5);
+    }
     return Boolean(log.dailyHabits && log.dailyHabits[habit.id]);
   }
 
@@ -439,7 +444,16 @@
       let dayHabitsDone = 0;
       CAMP_DAILY_HABITS.forEach((h) => {
         totalMissions += 1;
-        const mappedCat = h.id === "taekwondo" ? "physical" : h.id === "breathing" ? "eq" : h.id === "praise10" ? "appreciate" : null;
+        const mappedCat =
+          h.id === "taekwondo"
+            ? "physical"
+            : h.id === "breathing"
+            ? "eq"
+            : h.id === "praise10"
+            ? "appreciate"
+            : h.id === "greet5"
+            ? "esteem"
+            : null;
         if (mappedCat && catTotals[mappedCat] !== undefined) catTotals[mappedCat] += 1;
         if (isCampHabitDone(log, h)) {
           doneMissions += 1;
@@ -2634,19 +2648,22 @@
 
     const dailyHabitsHtml = CAMP_DAILY_HABITS.map((h) => {
       const checked = isCampHabitDone(dayLog, h);
-      if (h.id === "praise10") {
-        const count = dayLog.praiseCount || 0;
+      if (h.id === "praise10" || h.id === "greet5") {
+        const target = h.target || 10;
+        const count = h.id === "praise10" ? dayLog.praiseCount || 0 : dayLog.greetCount || 0;
+        const btnLabel = h.id === "praise10" ? "+1 Praise" : "+1 Greet";
+        const subLabel = h.id === "praise10" ? `${count}/10 given today` : `${count}/5 greeted today`;
         return `
           <div class="camp-habit-tile ${checked ? "is-checked" : ""}">
-            <button type="button" class="camp-habit-main" data-camp-habit="praise10" aria-pressed="${checked}">
+            <button type="button" class="camp-habit-main" data-camp-habit="${escapeHtml(h.id)}" aria-pressed="${checked}">
               <span class="camp-habit-icon">${h.icon}</span>
               <span class="camp-habit-text">
                 <strong>${escapeHtml(h.label)}</strong>
-                <small>${count}/10 given today</small>
+                <small>${subLabel}</small>
               </span>
               <span class="routine-checkbox-box" aria-hidden="true">${checked ? "✓" : ""}</span>
             </button>
-            <button type="button" class="btn btn-secondary btn-sm camp-praise-plus" data-camp-praise-plus="1" ${count >= 10 ? "disabled" : ""}>+1 Praise</button>
+            <button type="button" class="btn btn-secondary btn-sm camp-praise-plus" data-camp-counter-plus="${escapeHtml(h.id)}" ${count >= target ? "disabled" : ""}>${btnLabel}</button>
           </div>
         `;
       }
@@ -2747,9 +2764,9 @@
 
       ${scenarioHtml}
 
-      <!-- 8 Everyday Core Habits -->
+      <!-- Everyday Core Habits -->
       <div class="camp-section-block">
-        <h3>8 Everyday Core Habits (All 16 Days)</h3>
+        <h3>9 Everyday Core Habits (All 16 Days)</h3>
         <div class="camp-habits-grid">${dailyHabitsHtml}</div>
       </div>
 
@@ -2820,17 +2837,26 @@
         dayLog.dailyHabits[hId] = !cur;
         if (hId === "praise10") {
           dayLog.praiseCount = !cur ? 10 : 0;
+        } else if (hId === "greet5") {
+          dayLog.greetCount = !cur ? 5 : 0;
         }
         saveState();
         renderCamp();
       });
     });
 
-    dayCard.querySelectorAll("[data-camp-praise-plus]").forEach((btn) => {
+    dayCard.querySelectorAll("[data-camp-counter-plus]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const next = Math.min(10, (dayLog.praiseCount || 0) + 1);
-        dayLog.praiseCount = next;
-        if (next >= 10) dayLog.dailyHabits.praise10 = true;
+        const hId = btn.dataset.campCounterPlus;
+        if (hId === "praise10") {
+          const next = Math.min(10, (dayLog.praiseCount || 0) + 1);
+          dayLog.praiseCount = next;
+          if (next >= 10) dayLog.dailyHabits.praise10 = true;
+        } else if (hId === "greet5") {
+          const next = Math.min(5, (dayLog.greetCount || 0) + 1);
+          dayLog.greetCount = next;
+          if (next >= 5) dayLog.dailyHabits.greet5 = true;
+        }
         saveState();
         renderCamp();
       });
