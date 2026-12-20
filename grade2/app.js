@@ -21,6 +21,7 @@
   const CAMP_CATEGORIES = DATA.campCategories || [];
   const CAMP_DAILY_HABITS = DATA.campDailyHabits || [];
   const CAMP_PHASES = DATA.campPhases || [];
+  const CAMP_SPEAKING_STAGES = DATA.campSpeakingStages || [];
   const CAMP_SCHEDULE_PRESETS = DATA.campSchedulePresets || [];
   const CAMP_DAYS = DATA.campDays || [];
   const CAMP_TIME_SLOTS = (() => {
@@ -2689,6 +2690,24 @@
       })
       .join("");
 
+    const speakingStagesHtml = CAMP_SPEAKING_STAGES.map((st) => {
+      const isCurrent = activeDayObj.day >= st.minDay && activeDayObj.day <= st.maxDay;
+      const stageDone = CAMP_DAYS.some((d) => {
+        if (d.day < st.minDay || d.day > st.maxDay) return false;
+        const dLog = state.campLogs[d.dateKey];
+        return Boolean(dLog && dLog.presented);
+      });
+      return `
+        <div class="camp-speak-tier ${isCurrent ? "is-current" : ""} ${stageDone ? "is-done" : ""}">
+          <div class="camp-speak-tier-top">
+            <strong>${escapeHtml(st.label)}</strong>
+            <span>${stageDone ? "✓ Done" : `Days ${st.minDay}–${st.maxDay}`}</span>
+          </div>
+          <small>${escapeHtml(st.desc)}</small>
+        </div>
+      `;
+    }).join("");
+
     const dayCard = document.getElementById("camp-day-card");
     dayCard.innerHTML = `
       <div class="camp-day-card-head">
@@ -2735,6 +2754,7 @@
             ${dayLog.presented ? "✓ I Presented Out Loud!" : "I Presented Out Loud!"}
           </button>
         </div>
+        <div class="camp-speak-ladder" aria-label="Public Speaking Challenge Phases">${speakingStagesHtml}</div>
         <div class="camp-speak-fields">
           <div class="form-field">
             <label for="camp-book-title-input">Book, Story, or Video I Read / Watched Today</label>

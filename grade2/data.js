@@ -703,6 +703,12 @@ window.G2_DATA = {
     { id: 4, title: "Phase 4: Strong & Confident", days: "Days 13–16 (Jan 2–5)", color: "emerald", desc: "Combine bravery, speaking, and Taekwondo in your finale!" }
   ],
 
+  campSpeakingStages: [
+    { stage: 1, minDay: 1, maxDay: 5, label: "Stage 1: Family Member", desc: "Tell your story or summary to 1 family member (Ayah, Ibu, or Adik)." },
+    { stage: 2, minDay: 6, maxDay: 11, label: "Stage 2: Whole House + Podium", desc: "Set up a home podium/pulpit and present what you read or watched to the whole house!" },
+    { stage: 3, minDay: 12, maxDay: 16, label: "Stage 3: Cousins, Aunts & Uncles", desc: "Present proudly to the whole extended family—you are precious & ready!" }
+  ],
+
   campSchedulePresets: [
     "Breathing", "Devotion", "Praying for Others", "Jogging", "Exercise",
     "Taekwondo", "Coop Eggs", "Journaling", "10 Praises", "Reading",
@@ -735,7 +741,7 @@ window.G2_DATA = {
       },
       missions: [
         { id: "d2-m1", cat: "appreciate", text: "Notice 1 way Ayah or Ibu helped you today and thank them with eye contact." },
-        { id: "d2-m2", cat: "speaking", text: "Read 1 short story page or watch 1 short educational video, write a 2-sentence summary below, and present it out loud!" }
+        { id: "d2-m2", cat: "speaking", text: "Stage 1 Target: Read 1 short story page or watch 1 short video, summarize it below, and tell it to 1 family member!" }
       ]
     },
     {
@@ -756,7 +762,7 @@ window.G2_DATA = {
         feedback: "Exactly! Training helps you grow and serve—never to prove your worth."
       },
       missions: [
-        { id: "d4-m1", cat: "speaking", text: "Read or watch something interesting for 15 minutes, summarize what happened in 3 sentences below, and present it at the dinner table!" },
+        { id: "d4-m1", cat: "speaking", text: "Stage 1 Target: Read or watch something interesting for 15 minutes, summarize it below, and tell the story to Ayah or Ibu!" },
         { id: "d4-m2", cat: "brave", text: "Walk tall with your shoulders back and introduce yourself to 1 person." }
       ]
     },
@@ -787,7 +793,7 @@ window.G2_DATA = {
       },
       missions: [
         { id: "d7-m1", cat: "eq", text: "Notice when someone looks tired or sad, and ask: 'Are you okay? Can I help?'" },
-        { id: "d7-m2", cat: "speaking", text: "Summarize what you read or watched today below, then stand tall and present it to your family with hand gestures!" }
+        { id: "d7-m2", cat: "speaking", text: "Stage 2 Target: Set up a home podium/pulpit! Summarize what you read or watched and present it to the whole house!" }
       ]
     },
     {
@@ -810,7 +816,7 @@ window.G2_DATA = {
       day: 10, dateKey: "2026-12-30", label: "Dec 30", phase: 3, title: "Day 10: My Voice Matters",
       anchor: "Your thoughts and ideas are worth hearing. Speak clearly so people can enjoy what you have to say!",
       missions: [
-        { id: "d10-m1", cat: "speaking", text: "Summarize what you read or watched today below and present it to Ayah & Ibu for 1 minute with eye contact!" },
+        { id: "d10-m1", cat: "speaking", text: "Stage 2 Target: Stand at your home podium/pulpit and present your 1-minute summary to everyone in the house with eye contact!" },
         { id: "d10-m2", cat: "brave", text: "Volunteer to go FIRST in a family game, reading turn, or prayer today." }
       ]
     },
@@ -826,7 +832,7 @@ window.G2_DATA = {
       day: 12, dateKey: "2027-01-01", label: "Jan 1", phase: 3, title: "Day 12: New Year Brave Voice",
       anchor: "Happy New Year! Step into this year knowing you are valued, loved, and ready to shine.",
       missions: [
-        { id: "d12-m1", cat: "speaking", text: "Read a favorite story or watch a cool science/rocket clip, write your summary below, and present it proudly!" },
+        { id: "d12-m1", cat: "speaking", text: "Stage 3 Target: Summarize a favorite story or video below and present it to cousins, aunts, or uncles!" },
         { id: "d12-m2", cat: "patience", text: "Eat one meal slowly and mindfully today, listening well to others at the table." }
       ]
     },
@@ -842,7 +848,7 @@ window.G2_DATA = {
       day: 14, dateKey: "2027-01-03", label: "Jan 3", phase: 4, title: "Day 14: Show & Tell Star",
       anchor: "You have practiced every day—your body, heart, and voice are growing stronger!",
       missions: [
-        { id: "d14-m1", cat: "speaking", text: "Show & Tell: Summarize a chapter you read or a video you watched below and present it for 1 minute—you are precious & ready!" },
+        { id: "d14-m1", cat: "speaking", text: "Stage 3 Target: Big Family Show & Tell—present your summary to cousins, aunts, and uncles. You are precious & ready!" },
         { id: "d14-m2", cat: "appreciate", text: "Spot someone doing a good job today and praise them right away." }
       ]
     },
@@ -858,7 +864,7 @@ window.G2_DATA = {
       day: 16, dateKey: "2027-01-05", label: "Jan 5", phase: 4, title: "Day 16: Camp Commander Finale!",
       anchor: "16 days complete! You are precious, brave, kind, and strong—keep shining every day!",
       missions: [
-        { id: "d16-m1", cat: "speaking", text: "Graduation Speech: Summarize your favorite Camp book or video below and present it + 3 things you learned!" },
+        { id: "d16-m1", cat: "speaking", text: "Stage 3 Finale: Present your favorite Camp book/video summary + 3 lessons to the whole extended family (cousins, aunts & uncles)!" },
         { id: "d16-m2", cat: "physical", text: "Final Taekwondo Showcase: Perform your best Poomsae with a loud Kihap!" }
       ]
     }
