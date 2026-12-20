@@ -776,8 +776,19 @@ window.G2_DATA = {
 
   campSchedulePresets: [
     "Breathing", "Devotion", "Praying for Others", "Jogging", "Exercise",
-    "Taekwondo", "Coop Eggs", "Journaling", "10 Praises", "Reading",
-    "Guitar", "Public Speaking", "Free Play", "Rest"
+    "Taekwondo", "Coop Eggs", "Journaling", "10 Praises", "Greet 5 People",
+    "Daily Sudoku", "English Class", "Music Class", "Crochet Class",
+    "Cooking Class", "Drawing Class", "Carpentry Class",
+    "Reading", "Guitar", "Public Speaking", "Free Play", "Rest"
+  ],
+
+  campClasses: [
+    { id: "english", label: "English Class", sub: "Speaking, reading & vocabulary", icon: "📚" },
+    { id: "music", label: "Music Class", sub: "Rhythm & theory (apart from guitar)", icon: "🎵" },
+    { id: "crochet", label: "Crochet Class", sub: "Patience & yarn craft", icon: "🧶" },
+    { id: "cooking", label: "Cooking Class", sub: "Kitchen skills & meal prep", icon: "🍳" },
+    { id: "drawing", label: "Drawing Class", sub: "Sketching & art expression", icon: "🎨" },
+    { id: "carpentry", label: "Carpentry Class", sub: "Wood, measuring & safe tools", icon: "🔨" }
   ],
 
   campDays: [

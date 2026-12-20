@@ -23,6 +23,7 @@
   const CAMP_PHASES = DATA.campPhases || [];
   const CAMP_SPEAKING_STAGES = DATA.campSpeakingStages || [];
   const CAMP_CORE_VALUES = DATA.campCoreValues || [];
+  const CAMP_CLASSES = DATA.campClasses || [];
   const CAMP_CREATIVITY_CHALLENGES = DATA.campCreativityChallenges || [];
   const CAMP_SUDOKU_SOLUTIONS = DATA.campSudokuSolutions || [];
   const CAMP_SUDOKU_MASKS = DATA.campSudokuMasks || [];
@@ -203,6 +204,8 @@
       presented: false,
       creativityBuilt: "",
       creativityDone: false,
+      classesDone: {},
+      classNote: "",
       sudokuGrid: null,
       sudokuSolved: false,
       reflection: "",
@@ -325,6 +328,8 @@
             presented: Boolean(entry.presented),
             creativityBuilt: String(entry.creativityBuilt || ""),
             creativityDone: Boolean(entry.creativityDone),
+            classesDone: entry.classesDone && typeof entry.classesDone === "object" ? Object.assign({}, entry.classesDone) : {},
+            classNote: String(entry.classNote || ""),
             sudokuGrid: Array.isArray(entry.sudokuGrid) && entry.sudokuGrid.length === 16 ? entry.sudokuGrid.map((n) => Math.max(0, Math.min(4, Number(n) || 0))) : null,
             sudokuSolved: Boolean(entry.sudokuSolved),
             reflection: String(entry.reflection || ""),
@@ -440,10 +445,19 @@
     CAMP_DAILY_HABITS.forEach((h) => {
       habitDone[h.id] = 0;
     });
+    const classCounts = {};
+    CAMP_CLASSES.forEach((cl) => {
+      classCounts[cl.id] = 0;
+    });
 
     CAMP_DAYS.forEach((dayObj) => {
       const log = state.campLogs[dayObj.dateKey] || defaultCampDayLog();
       const doneSet = new Set(log.doneIds || []);
+      CAMP_CLASSES.forEach((cl) => {
+        if (log.classesDone && log.classesDone[cl.id]) {
+          classCounts[cl.id] += 1;
+        }
+      });
       let dayDoneCount = 0;
       dayObj.missions.forEach((m) => {
         totalMissions += 1;
@@ -487,7 +501,7 @@
       if (catTotals.speaking !== undefined) catTotals.speaking += 1;
     });
 
-    return { totalMissions, doneMissions, doneDays, totalDays: CAMP_DAYS.length, catTotals, catDone, habitDone };
+    return { totalMissions, doneMissions, doneDays, totalDays: CAMP_DAYS.length, catTotals, catDone, habitDone, classCounts };
   }
 
   function getActiveRoutines() {
@@ -2452,6 +2466,19 @@
         </thead>
         <tbody>${rowsHtml}</tbody>
       </table>
+      <div class="camp-growth-classes">
+        <h3>Skill Classes Attended (16-Day Total)</h3>
+        <div class="camp-classes-summary-grid">
+          ${CAMP_CLASSES.map(
+            (cl) => `
+              <div class="camp-class-stat-pill">
+                <span>${cl.icon} ${escapeHtml(cl.label)}</span>
+                <strong>${progress.classCounts[cl.id] || 0}x</strong>
+              </div>
+            `
+          ).join("")}
+        </div>
+      </div>
     `;
   }
 
@@ -2824,6 +2851,33 @@
         </div>
       </div>
 
+      <!-- 6 Skill Classes -->
+      <div class="camp-section-block camp-classes-box">
+        <div class="camp-classes-head">
+          <div>
+            <span class="section-tag tag-teal">Skill Classes</span>
+            <h3>Today's Classes</h3>
+          </div>
+          <small class="card-sub">Tap any class you attended today!</small>
+        </div>
+        <div class="camp-classes-grid">
+          ${CAMP_CLASSES.map((cl) => {
+            const isAttended = Boolean(dayLog.classesDone && dayLog.classesDone[cl.id]);
+            return `
+              <button type="button" class="camp-class-btn ${isAttended ? "is-checked" : ""}" data-camp-class="${escapeHtml(cl.id)}" aria-pressed="${isAttended}">
+                <span class="camp-habit-icon">${cl.icon}</span>
+                <span class="camp-habit-text">
+                  <strong>${escapeHtml(cl.label)}</strong>
+                  <small>${escapeHtml(cl.sub)}</small>
+                </span>
+                <span class="routine-checkbox-box" aria-hidden="true">${isAttended ? "✓" : ""}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+        <input type="text" id="camp-class-note-input" class="text-input" style="margin-top: 10px;" value="${escapeHtml(dayLog.classNote || "")}" placeholder="What did you learn or make in class today?">
+      </div>
+
       <!-- Phase Theme Missions -->
       <div class="camp-section-block">
         <h3>Today's Theme Missions</h3>
@@ -2968,6 +3022,21 @@
       dayLog.creativityDone = !dayLog.creativityDone;
       saveState();
       renderCamp();
+    });
+
+    // Skill Classes handlers
+    dayCard.querySelectorAll("[data-camp-class]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cId = btn.dataset.campClass;
+        if (!dayLog.classesDone) dayLog.classesDone = {};
+        dayLog.classesDone[cId] = !dayLog.classesDone[cId];
+        saveState();
+        renderCamp();
+      });
+    });
+    document.getElementById("camp-class-note-input").addEventListener("input", (e) => {
+      dayLog.classNote = e.target.value;
+      saveState();
     });
 
     // Daily 4x4 Easy Sudoku render & handlers

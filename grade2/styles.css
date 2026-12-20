@@ -3779,6 +3779,79 @@ textarea {
   color: var(--text-secondary);
 }
 
+/* 6 Skill Classes */
+.camp-classes-box {
+  background: #f8fafc;
+  border: 2px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+
+.camp-classes-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.camp-classes-head h3 {
+  margin: 4px 0 0;
+}
+
+.camp-classes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.camp-class-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border: 2px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.camp-class-btn.is-checked {
+  background: var(--bg-tint-emerald);
+  border-color: var(--accent-emerald-border);
+}
+
+.camp-growth-classes {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1.5px dashed var(--border-soft);
+}
+
+.camp-growth-classes h3 {
+  font-size: 1.05rem;
+  margin-bottom: 10px;
+}
+
+.camp-classes-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.camp-class-stat-pill {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border-soft);
+  font-size: 0.88rem;
+}
+
 /* Sub-tabs & 4-Phase Bar */
 .camp-subtabs {
   display: flex;
