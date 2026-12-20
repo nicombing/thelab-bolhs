@@ -679,7 +679,7 @@ window.G2_DATA = {
     { id: "eq", label: "Mentally Strong (EQ)", short: "EQ", color: "lavender", desc: "Name feelings, breathe calmly, bounce back from mistakes." },
     { id: "esteem", label: "Self-Esteem", short: "Self-Esteem", color: "amber", desc: "You are precious as you are—no made-up standard defines you." },
     { id: "patience", label: "Patience", short: "Patience", color: "teal", desc: "Wait your turn calmly and do neat, unhurried work." },
-    { id: "speaking", label: "Public Speaking", short: "Speaking", color: "sky", desc: "You are precious & good enough—read, summarize, and present!" },
+    { id: "speaking", label: "Public Speaking", short: "Speaking", color: "sky", desc: "You are precious & good enough—read or watch, summarize, and present!" },
     { id: "appreciate", label: "Appreciation", short: "Praise Others", color: "rose", desc: "Lift others up with 10 genuine praises every day." },
     { id: "brave", label: "Brave (Confidence)", short: "Brave", color: "peach", desc: "Stand tall, try new things, and speak up first." },
     { id: "physical", label: "Physical & Taekwondo", short: "Physical", color: "emerald", desc: "Grow tall, jog, exercise, and practice Taekwondo daily." }
@@ -735,7 +735,7 @@ window.G2_DATA = {
       },
       missions: [
         { id: "d2-m1", cat: "appreciate", text: "Notice 1 way Ayah or Ibu helped you today and thank them with eye contact." },
-        { id: "d2-m2", cat: "speaking", text: "Read 1 short story page, write a 2-sentence summary below, and present it out loud—you are good enough to be heard!" }
+        { id: "d2-m2", cat: "speaking", text: "Read 1 short story page or watch 1 short educational video, write a 2-sentence summary below, and present it out loud!" }
       ]
     },
     {
@@ -756,7 +756,7 @@ window.G2_DATA = {
         feedback: "Exactly! Training helps you grow and serve—never to prove your worth."
       },
       missions: [
-        { id: "d4-m1", cat: "speaking", text: "Read for 15 minutes, summarize what happened in 3 sentences below, and present it at the dinner table!" },
+        { id: "d4-m1", cat: "speaking", text: "Read or watch something interesting for 15 minutes, summarize what happened in 3 sentences below, and present it at the dinner table!" },
         { id: "d4-m2", cat: "brave", text: "Walk tall with your shoulders back and introduce yourself to 1 person." }
       ]
     },
@@ -787,7 +787,7 @@ window.G2_DATA = {
       },
       missions: [
         { id: "d7-m1", cat: "eq", text: "Notice when someone looks tired or sad, and ask: 'Are you okay? Can I help?'" },
-        { id: "d7-m2", cat: "speaking", text: "Summarize today's reading below, then stand tall and present it to your family with hand gestures!" }
+        { id: "d7-m2", cat: "speaking", text: "Summarize what you read or watched today below, then stand tall and present it to your family with hand gestures!" }
       ]
     },
     {
@@ -810,7 +810,7 @@ window.G2_DATA = {
       day: 10, dateKey: "2026-12-30", label: "Dec 30", phase: 3, title: "Day 10: My Voice Matters",
       anchor: "Your thoughts and ideas are worth hearing. Speak clearly so people can enjoy what you have to say!",
       missions: [
-        { id: "d10-m1", cat: "speaking", text: "Summarize what you read today below and present it to Ayah & Ibu for 1 minute with eye contact!" },
+        { id: "d10-m1", cat: "speaking", text: "Summarize what you read or watched today below and present it to Ayah & Ibu for 1 minute with eye contact!" },
         { id: "d10-m2", cat: "brave", text: "Volunteer to go FIRST in a family game, reading turn, or prayer today." }
       ]
     },
@@ -826,7 +826,7 @@ window.G2_DATA = {
       day: 12, dateKey: "2027-01-01", label: "Jan 1", phase: 3, title: "Day 12: New Year Brave Voice",
       anchor: "Happy New Year! Step into this year knowing you are valued, loved, and ready to shine.",
       missions: [
-        { id: "d12-m1", cat: "speaking", text: "Read a favorite story, write your summary below, and present it proudly with 1 New Year thought!" },
+        { id: "d12-m1", cat: "speaking", text: "Read a favorite story or watch a cool science/rocket clip, write your summary below, and present it proudly!" },
         { id: "d12-m2", cat: "patience", text: "Eat one meal slowly and mindfully today, listening well to others at the table." }
       ]
     },
@@ -842,7 +842,7 @@ window.G2_DATA = {
       day: 14, dateKey: "2027-01-03", label: "Jan 3", phase: 4, title: "Day 14: Show & Tell Star",
       anchor: "You have practiced every day—your body, heart, and voice are growing stronger!",
       missions: [
-        { id: "d14-m1", cat: "speaking", text: "Book Show & Tell: Summarize a chapter you read below and present it for 1 minute—remember, you are precious & ready!" },
+        { id: "d14-m1", cat: "speaking", text: "Show & Tell: Summarize a chapter you read or a video you watched below and present it for 1 minute—you are precious & ready!" },
         { id: "d14-m2", cat: "appreciate", text: "Spot someone doing a good job today and praise them right away." }
       ]
     },
@@ -858,7 +858,7 @@ window.G2_DATA = {
       day: 16, dateKey: "2027-01-05", label: "Jan 5", phase: 4, title: "Day 16: Camp Commander Finale!",
       anchor: "16 days complete! You are precious, brave, kind, and strong—keep shining every day!",
       missions: [
-        { id: "d16-m1", cat: "speaking", text: "Graduation Book & Camp Speech: Summarize your favorite Camp book below and present it + 3 things you learned!" },
+        { id: "d16-m1", cat: "speaking", text: "Graduation Speech: Summarize your favorite Camp book or video below and present it + 3 things you learned!" },
         { id: "d16-m2", cat: "physical", text: "Final Taekwondo Showcase: Perform your best Poomsae with a loud Kihap!" }
       ]
     }

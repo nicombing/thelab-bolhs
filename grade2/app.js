@@ -2723,13 +2723,13 @@
         <div class="camp-missions-list">${missionsHtml}</div>
       </div>
 
-      <!-- Read, Summarize & Present (Public Speaking Stage) -->
+      <!-- Read or Watch, Summarize & Present (Public Speaking Stage) -->
       <div class="camp-speak-stage ${dayLog.presented ? "is-presented" : ""}">
         <div class="camp-speak-head">
           <div>
-            <span class="section-tag tag-sky">Public Speaking • Read, Summarize &amp; Present</span>
-            <h3>Share What You Read Out Loud</h3>
-            <p class="camp-speak-affirm">You are precious and good enough to speak in public! Read a story, write a short summary, and present it to your family.</p>
+            <span class="section-tag tag-sky">Public Speaking • Read or Watch, Summarize &amp; Present</span>
+            <h3>Share What You Read or Watched Out Loud</h3>
+            <p class="camp-speak-affirm">You are precious and good enough to speak in public! Read a story or watch an educational video, write a short summary, and present it to your family.</p>
           </div>
           <button type="button" id="camp-present-btn" class="btn ${dayLog.presented ? "btn-primary" : "btn-secondary"} btn-sm" aria-pressed="${Boolean(dayLog.presented)}">
             ${dayLog.presented ? "✓ I Presented Out Loud!" : "I Presented Out Loud!"}
@@ -2737,12 +2737,12 @@
         </div>
         <div class="camp-speak-fields">
           <div class="form-field">
-            <label for="camp-book-title-input">Book / Story I Read Today</label>
-            <input type="text" id="camp-book-title-input" class="text-input" value="${escapeHtml(dayLog.bookTitle || "")}" placeholder="Example: Frog and Toad, or my favorite storybook...">
+            <label for="camp-book-title-input">Book, Story, or Video I Read / Watched Today</label>
+            <input type="text" id="camp-book-title-input" class="text-input" value="${escapeHtml(dayLog.bookTitle || "")}" placeholder="Example: Frog and Toad, or a rocket science video...">
           </div>
           <div class="form-field">
-            <label for="camp-book-summary-input">My Summary (1. Who is in it? 2. What happened? 3. What did I like?)</label>
-            <textarea id="camp-book-summary-input" class="mini-textarea" rows="3" placeholder="Today I read about...">${escapeHtml(dayLog.bookSummary || "")}</textarea>
+            <label for="camp-book-summary-input">My Summary (1. Who/what is it about? 2. What happened? 3. What did I learn or like?)</label>
+            <textarea id="camp-book-summary-input" class="mini-textarea" rows="3" placeholder="Today I read or watched about...">${escapeHtml(dayLog.bookSummary || "")}</textarea>
           </div>
         </div>
       </div>
