@@ -4339,16 +4339,216 @@ textarea {
   padding: 2px 4px;
 }
 
-@media (max-width: 760px) {
-  .camp-sched-cols,
-  .camp-sched-day-tabs {
-    grid-template-columns: 1fr;
-  }
+/* xTiles-Style 5-Day Weekly Board */
+.xtiles-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(210px, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
 
-  .camp-place-visit-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
+.xtile-card {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.xtile-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 2px;
+}
+
+.xtile-card-head strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.xtile-card-head span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.xtile-place-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 4px 6px;
+  font-size: 0.78rem;
+}
+
+.xtile-place-input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.xtile-section-pill {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.xtile-section-pill.is-morning {
+  background: #bfdbfe;
+  color: #1e3a8a;
+}
+
+.xtile-section-pill.is-afternoon {
+  background: #fde68a;
+  color: #78350f;
+}
+
+.xtile-section-pill.is-evening {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.xtile-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.xtile-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  transition: background 120ms ease;
+}
+
+.xtile-row.has-act {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  cursor: grab;
+}
+
+.xtile-row.is-checked .xtile-input {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.xtile-row.is-drag-over,
+.xtile-subrow.is-drag-over {
+  background: var(--accent-teal-soft);
+  outline: 1.5px dashed var(--accent-teal);
+}
+
+.xtile-check {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  border: 1.5px solid #94a3b8;
+  background: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.xtile-check.is-checked {
+  background: var(--accent-emerald);
+  border-color: var(--accent-emerald);
+  color: #ffffff;
+}
+
+.xtile-time {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  padding: 1px 4px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.xtile-time.is-predawn {
+  background: #1e1b4b;
+  color: #e0e7ff;
+}
+
+.xtile-time.is-dawn {
+  background: #4338ca;
+  color: #ffffff;
+}
+
+.xtile-time.is-sunrise {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.xtile-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.xtile-sub-add,
+.xtile-sub-del {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0 3px;
+  opacity: 0.55;
+}
+
+.xtile-row:hover .xtile-sub-add,
+.xtile-sub-del:hover {
+  opacity: 1;
+  color: var(--accent-teal);
+}
+
+.xtile-subrow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 20px;
+  padding: 2px 6px;
+  background: #ffffff;
+  border-left: 2px solid #93c5fd;
+  border-radius: 0 6px 6px 0;
+  cursor: grab;
+}
+
+.xtile-sub-dot {
+  font-size: 0.75rem;
+  color: var(--text-muted);
 }
 
 .camp-sched-time {

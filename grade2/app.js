@@ -396,6 +396,7 @@
         }
         allScheds[dKey] = {
           placeVisit: String(entry.placeVisit || ""),
+          doneSlots: entry.doneSlots && typeof entry.doneSlots === "object" ? Object.assign({}, entry.doneSlots) : {},
           slots
         };
       });
@@ -2330,25 +2331,26 @@
     }, 1000);
   }
 
-  function getActiveDaySchedule() {
+  function getDaySchedule(dateKey) {
     if (!state.campSchedules) state.campSchedules = {};
-    if (!state.campSchedules[activeScheduleDateKey]) {
-      state.campSchedules[activeScheduleDateKey] = { placeVisit: "", slots: {} };
+    if (!state.campSchedules[dateKey]) {
+      state.campSchedules[dateKey] = { placeVisit: "", doneSlots: {}, slots: {} };
     }
-    return state.campSchedules[activeScheduleDateKey];
+    if (!state.campSchedules[dateKey].doneSlots) state.campSchedules[dateKey].doneSlots = {};
+    return state.campSchedules[dateKey];
   }
 
-  function getSchedPair(slot) {
-    const daySched = getActiveDaySchedule();
+  function getDaySchedPair(dateKey, slot) {
+    const daySched = getDaySchedule(dateKey);
     const raw = daySched.slots[slot];
     if (Array.isArray(raw)) return [String(raw[0] || ""), String(raw[1] || "")];
     if (typeof raw === "string" && raw) return [raw, ""];
     return ["", ""];
   }
 
-  function setSchedCell(slot, colIdx, val) {
-    const daySched = getActiveDaySchedule();
-    const pair = getSchedPair(slot);
+  function setDaySchedCell(dateKey, slot, colIdx, val) {
+    const daySched = getDaySchedule(dateKey);
+    const pair = getDaySchedPair(dateKey, slot);
     pair[colIdx] = String(val || "");
     if (!pair[0].trim() && !pair[1].trim()) {
       delete daySched.slots[slot];
@@ -2359,9 +2361,7 @@
 
   function renderCampSchedule() {
     const weekObj = CAMP_SCHEDULE_WEEKS.find((w) => w.id === activeScheduleWeek) || CAMP_SCHEDULE_WEEKS[0];
-    if (weekObj && !weekObj.days.some((d) => d.dateKey === activeScheduleDateKey)) {
-      activeScheduleDateKey = weekObj.days[0].dateKey;
-    }
+    if (!weekObj) return;
 
     const weekTabsEl = document.getElementById("camp-sched-week-tabs");
     weekTabsEl.innerHTML = CAMP_SCHEDULE_WEEKS.map(
@@ -2372,39 +2372,9 @@
     weekTabsEl.querySelectorAll("[data-sched-week]").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeScheduleWeek = btn.dataset.schedWeek;
-        const nextWeek = CAMP_SCHEDULE_WEEKS.find((w) => w.id === activeScheduleWeek);
-        if (nextWeek && nextWeek.days.length) activeScheduleDateKey = nextWeek.days[0].dateKey;
         renderCampSchedule();
       });
     });
-
-    const dayTabsEl = document.getElementById("camp-sched-day-tabs");
-    if (weekObj) {
-      dayTabsEl.innerHTML = weekObj.days
-        .map((d) => {
-          const dSched = state.campSchedules && state.campSchedules[d.dateKey];
-          const count = dSched && dSched.slots ? Object.keys(dSched.slots).length : 0;
-          const hasVisit = Boolean(dSched && dSched.placeVisit && dSched.placeVisit.trim());
-          return `
-            <button type="button" class="camp-sched-day-btn ${d.dateKey === activeScheduleDateKey ? "is-selected" : ""}" data-sched-day="${d.dateKey}" role="tab" aria-selected="${d.dateKey === activeScheduleDateKey}">
-              <strong>${escapeHtml(d.label)}</strong>
-              <small>${hasVisit ? `📍 ${escapeHtml(dSched.placeVisit.trim())}` : `${count} slots`}</small>
-            </button>
-          `;
-        })
-        .join("");
-
-      dayTabsEl.querySelectorAll("[data-sched-day]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          activeScheduleDateKey = btn.dataset.schedDay;
-          renderCampSchedule();
-        });
-      });
-    }
-
-    const daySched = getActiveDaySchedule();
-    const placeInp = document.getElementById("camp-place-visit-input");
-    placeInp.value = daySched.placeVisit || "";
 
     const chipsWrap = document.getElementById("camp-preset-chips");
     chipsWrap.innerHTML = CAMP_SCHEDULE_PRESETS.map(
@@ -2412,67 +2382,83 @@
         `<button type="button" class="camp-preset-chip" draggable="true" data-preset-label="${escapeHtml(label)}">+ ${escapeHtml(label)}</button>`
     ).join("");
 
-    const grid = document.getElementById("camp-schedule-grid");
-    grid.innerHTML = CAMP_TIME_SLOTS.map((slot, idx) => {
-      const pair = getSchedPair(slot);
-      const lightCls =
-        slot === "05:00"
-          ? "is-predawn"
-          : slot === "05:30"
-          ? "is-dawn"
-          : slot === "06:00"
-          ? "is-sunrise"
-          : "";
-      const timeLabel =
-        slot === "05:00"
-          ? `🌙 ${slot}`
-          : slot === "05:30"
-          ? `✨ ${slot}`
-          : slot === "06:00"
-          ? `🌅 ${slot}`
-          : slot;
-      const cellsHtml = [0, 1]
-        .map((colIdx) => {
-          const val = pair[colIdx];
-          const ph = colIdx === 0 ? "Activity 1 — type or drag" : "Activity 2 (optional)";
+    const boardEl = document.getElementById("camp-schedule-grid");
+    boardEl.innerHTML = weekObj.days
+      .map((dayInfo) => {
+        const dKey = dayInfo.dateKey;
+        const dSched = getDaySchedule(dKey);
+        const [dayName, dateLabel] = dayInfo.label.split("•").map((s) => s.trim());
+
+        const renderSlotRow = (slot) => {
+          const pair = getDaySchedPair(dKey, slot);
+          const hasSecond = Boolean(pair[1] && pair[1].trim());
+          const isChecked = Boolean(dSched.doneSlots[slot]);
+          const lightCls =
+            slot === "05:00"
+              ? "is-predawn"
+              : slot === "05:30"
+              ? "is-dawn"
+              : slot === "06:00"
+              ? "is-sunrise"
+              : "";
           return `
-            <div class="camp-sched-cell ${val ? "has-activity" : ""}" data-drop-slot="${slot}" data-drop-col="${colIdx}" ${val ? 'draggable="true"' : ""}>
-              ${val ? '<span class="camp-drag-handle" title="Drag to another time" aria-hidden="true">⋮⋮</span>' : ""}
-              <input type="text" class="camp-sched-input" data-input-slot="${slot}" data-input-col="${colIdx}" value="${escapeHtml(val)}" placeholder="${ph}">
+            <div class="xtile-slot-group" data-xtile-day="${dKey}" data-xtile-slot="${slot}">
+              <div class="xtile-row ${pair[0] ? "has-act" : ""} ${isChecked ? "is-checked" : ""}" data-drop-day="${dKey}" data-drop-slot="${slot}" data-drop-col="0" ${pair[0] ? 'draggable="true"' : ""}>
+                <button type="button" class="xtile-check ${isChecked ? "is-checked" : ""}" data-xtile-check="${dKey}|${slot}" aria-pressed="${isChecked}" title="Mark done">${isChecked ? "✓" : ""}</button>
+                <span class="xtile-time ${lightCls}">${slot}</span>
+                <input type="text" class="xtile-input" data-xtile-input="${dKey}|${slot}|0" value="${escapeHtml(pair[0])}" placeholder="—">
+                <button type="button" class="xtile-sub-add" data-xtile-sub-toggle="${dKey}|${slot}" title="Add 2nd activity">+</button>
+              </div>
               ${
-                val
-                  ? `<div class="camp-sched-actions">
-                      ${idx > 0 ? `<button type="button" class="camp-move-btn" data-move-slot="${slot}" data-move-col="${colIdx}" data-move-dir="-1" title="Move earlier">↑</button>` : ""}
-                      ${idx < CAMP_TIME_SLOTS.length - 1 ? `<button type="button" class="camp-move-btn" data-move-slot="${slot}" data-move-col="${colIdx}" data-move-dir="1" title="Move later">↓</button>` : ""}
-                      <button type="button" class="camp-move-btn camp-clear-slot" data-clear-slot="${slot}" data-clear-col="${colIdx}" title="Clear">×</button>
+                hasSecond
+                  ? `<div class="xtile-subrow" data-drop-day="${dKey}" data-drop-slot="${slot}" data-drop-col="1" draggable="true">
+                      <span class="xtile-sub-dot" aria-hidden="true">↳</span>
+                      <input type="text" class="xtile-input" data-xtile-input="${dKey}|${slot}|1" value="${escapeHtml(pair[1])}" placeholder="2nd activity...">
+                      <button type="button" class="xtile-sub-del" data-xtile-sub-clear="${dKey}|${slot}" title="Remove 2nd activity">×</button>
                     </div>`
                   : ""
               }
             </div>
           `;
-        })
-        .join("");
+        };
 
-      return `
-        <div class="camp-sched-row" data-sched-slot="${slot}">
-          <div class="camp-sched-time ${lightCls}">${timeLabel}</div>
-          <div class="camp-sched-cols">${cellsHtml}</div>
-        </div>
-      `;
-    }).join("");
+        const morningSlots = CAMP_TIME_SLOTS.filter((s) => Number(s.slice(0, 2)) < 12);
+        const afternoonSlots = CAMP_TIME_SLOTS.filter((s) => Number(s.slice(0, 2)) >= 12 && Number(s.slice(0, 2)) < 18);
+        const eveningSlots = CAMP_TIME_SLOTS.filter((s) => Number(s.slice(0, 2)) >= 18);
 
-    // Preset chip click -> fill first empty slot (prefers Col 1, then Col 2)
+        return `
+          <article class="xtile-card">
+            <div class="xtile-card-head">
+              <strong>${escapeHtml(dayName)}</strong>
+              <span>${escapeHtml(dateLabel || "")}</span>
+            </div>
+            <div class="xtile-place-box">
+              <span aria-hidden="true">📍</span>
+              <input type="text" class="xtile-place-input" data-xtile-place="${dKey}" value="${escapeHtml(dSched.placeVisit || "")}" placeholder="Place visit (e.g. Museum)...">
+            </div>
+
+            <div class="xtile-section-pill is-morning">Morning</div>
+            <div class="xtile-rows">${morningSlots.map(renderSlotRow).join("")}</div>
+
+            <div class="xtile-section-pill is-afternoon">Afternoon</div>
+            <div class="xtile-rows">${afternoonSlots.map(renderSlotRow).join("")}</div>
+
+            <div class="xtile-section-pill is-evening">Evening</div>
+            <div class="xtile-rows">${eveningSlots.map(renderSlotRow).join("")}</div>
+          </article>
+        `;
+      })
+      .join("");
+
+    // Preset chips: drag or click (fills first empty slot on first day of current week)
     chipsWrap.querySelectorAll("[data-preset-label]").forEach((chip) => {
       chip.addEventListener("click", () => {
         const label = chip.dataset.presetLabel;
-        let targetSlot = CAMP_TIME_SLOTS.find((s) => !getSchedPair(s)[0].trim());
-        let targetCol = 0;
-        if (!targetSlot) {
-          targetSlot = CAMP_TIME_SLOTS.find((s) => !getSchedPair(s)[1].trim());
-          targetCol = 1;
-        }
-        if (!targetSlot) return;
-        setSchedCell(targetSlot, targetCol, label);
+        const firstDay = weekObj.days[0];
+        if (!firstDay) return;
+        const emptySlot = CAMP_TIME_SLOTS.find((s) => !getDaySchedPair(firstDay.dateKey, s)[0].trim());
+        if (!emptySlot) return;
+        setDaySchedCell(firstDay.dateKey, emptySlot, 0, label);
         saveState();
         renderCampSchedule();
       });
@@ -2481,53 +2467,66 @@
       });
     });
 
-    // Slot input typing
-    grid.querySelectorAll("[data-input-slot]").forEach((inp) => {
+    // Place visit inputs
+    boardEl.querySelectorAll("[data-xtile-place]").forEach((inp) => {
       inp.addEventListener("input", (e) => {
-        const slot = inp.dataset.inputSlot;
-        const colIdx = Number(inp.dataset.inputCol);
-        setSchedCell(slot, colIdx, e.target.value);
+        getDaySchedule(inp.dataset.xtilePlace).placeVisit = e.target.value;
         saveState();
-      });
-      inp.addEventListener("blur", () => {
-        renderCampSchedule();
       });
     });
 
-    // Move up/down & clear buttons (touch-friendly fallback for drag)
-    grid.querySelectorAll("[data-move-slot]").forEach((btn) => {
+    // Checkbox toggles
+    boardEl.querySelectorAll("[data-xtile-check]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const slot = btn.dataset.moveSlot;
-        const colIdx = Number(btn.dataset.moveCol);
-        const dir = Number(btn.dataset.moveDir);
-        const idx = CAMP_TIME_SLOTS.indexOf(slot);
-        const targetSlot = CAMP_TIME_SLOTS[idx + dir];
-        if (!targetSlot) return;
-        const curVal = getSchedPair(slot)[colIdx];
-        const tgtVal = getSchedPair(targetSlot)[colIdx];
-        setSchedCell(slot, colIdx, tgtVal);
-        setSchedCell(targetSlot, colIdx, curVal);
+        const [dKey, slot] = btn.dataset.xtileCheck.split("|");
+        const dSched = getDaySchedule(dKey);
+        dSched.doneSlots[slot] = !dSched.doneSlots[slot];
         saveState();
         renderCampSchedule();
       });
     });
 
-    grid.querySelectorAll("[data-clear-slot]").forEach((btn) => {
+    // Activity text inputs
+    boardEl.querySelectorAll("[data-xtile-input]").forEach((inp) => {
+      inp.addEventListener("input", (e) => {
+        const [dKey, slot, colStr] = inp.dataset.xtileInput.split("|");
+        setDaySchedCell(dKey, slot, Number(colStr), e.target.value);
+        saveState();
+      });
+    });
+
+    // Add 2nd activity subrow
+    boardEl.querySelectorAll("[data-xtile-sub-toggle]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        setSchedCell(btn.dataset.clearSlot, Number(btn.dataset.clearCol), "");
+        const [dKey, slot] = btn.dataset.xtileSubToggle.split("|");
+        const pair = getDaySchedPair(dKey, slot);
+        if (!pair[1].trim()) {
+          setDaySchedCell(dKey, slot, 1, "New activity");
+          saveState();
+          renderCampSchedule();
+        }
+      });
+    });
+
+    // Remove 2nd activity subrow
+    boardEl.querySelectorAll("[data-xtile-sub-clear]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [dKey, slot] = btn.dataset.xtileSubClear.split("|");
+        setDaySchedCell(dKey, slot, 1, "");
         saveState();
         renderCampSchedule();
       });
     });
 
-    // Drag & Drop between any of the 2-column fixed time slots
-    grid.querySelectorAll("[data-drop-slot]").forEach((cell) => {
+    // Drag & Drop across any slot/column/day in the xTiles board
+    boardEl.querySelectorAll("[data-drop-slot]").forEach((cell) => {
+      const dKey = cell.dataset.dropDay;
       const slot = cell.dataset.dropSlot;
       const colIdx = Number(cell.dataset.dropCol);
       cell.addEventListener("dragstart", (e) => {
-        if (!getSchedPair(slot)[colIdx].trim()) return;
+        if (!getDaySchedPair(dKey, slot)[colIdx].trim()) return;
         cell.classList.add("is-dragging");
-        e.dataTransfer.setData("text/plain", JSON.stringify({ type: "slot", fromSlot: slot, fromCol: colIdx }));
+        e.dataTransfer.setData("text/plain", JSON.stringify({ type: "slot", fromDay: dKey, fromSlot: slot, fromCol: colIdx }));
       });
       cell.addEventListener("dragend", () => {
         cell.classList.remove("is-dragging");
@@ -2548,16 +2547,17 @@
         } catch (_) {}
         if (!payload) return;
         if (payload.type === "preset" && payload.label) {
-          setSchedCell(slot, colIdx, payload.label);
+          setDaySchedCell(dKey, slot, colIdx, payload.label);
         } else if (
           payload.type === "slot" &&
+          payload.fromDay &&
           payload.fromSlot &&
-          (payload.fromSlot !== slot || payload.fromCol !== colIdx)
+          (payload.fromDay !== dKey || payload.fromSlot !== slot || payload.fromCol !== colIdx)
         ) {
-          const fromVal = getSchedPair(payload.fromSlot)[payload.fromCol];
-          const toVal = getSchedPair(slot)[colIdx];
-          setSchedCell(payload.fromSlot, payload.fromCol, toVal);
-          setSchedCell(slot, colIdx, fromVal);
+          const fromVal = getDaySchedPair(payload.fromDay, payload.fromSlot)[payload.fromCol];
+          const toVal = getDaySchedPair(dKey, slot)[colIdx];
+          setDaySchedCell(payload.fromDay, payload.fromSlot, payload.fromCol, toVal);
+          setDaySchedCell(dKey, slot, colIdx, fromVal);
         }
         saveState();
         renderCampSchedule();
@@ -3365,13 +3365,13 @@
 
     document.getElementById("camp-breath-start-btn").addEventListener("click", startRocketBreath);
 
-    document.getElementById("camp-place-visit-input").addEventListener("input", (e) => {
-      getActiveDaySchedule().placeVisit = e.target.value;
-      saveState();
-    });
-
     document.getElementById("camp-schedule-clear-btn").addEventListener("click", () => {
-      state.campSchedules[activeScheduleDateKey] = { placeVisit: "", slots: {} };
+      const weekObj = CAMP_SCHEDULE_WEEKS.find((w) => w.id === activeScheduleWeek);
+      if (weekObj) {
+        weekObj.days.forEach((d) => {
+          state.campSchedules[d.dateKey] = { placeVisit: "", doneSlots: {}, slots: {} };
+        });
+      }
       saveState();
       renderCampSchedule();
     });
