@@ -4243,9 +4243,21 @@ textarea {
 
 .camp-sched-row {
   display: grid;
-  grid-template-columns: 82px minmax(0, 1fr);
+  grid-template-columns: 88px minmax(0, 1fr);
   gap: 10px;
   align-items: stretch;
+}
+
+.camp-sched-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .camp-sched-cols {
+    grid-template-columns: 1fr;
+  }
 }
 
 .camp-sched-time {

@@ -359,7 +359,14 @@
     if (raw.campSchedule && typeof raw.campSchedule === "object") {
       const sched = {};
       CAMP_TIME_SLOTS.forEach((slot) => {
-        if (raw.campSchedule[slot]) sched[slot] = String(raw.campSchedule[slot]);
+        const v = raw.campSchedule[slot];
+        if (Array.isArray(v)) {
+          const a = String(v[0] || "");
+          const b = String(v[1] || "");
+          if (a || b) sched[slot] = [a, b];
+        } else if (v) {
+          sched[slot] = [String(v), ""];
+        }
       });
       base.campSchedule = sched;
     }
@@ -2290,6 +2297,23 @@
     }, 1000);
   }
 
+  function getSchedPair(slot) {
+    const raw = state.campSchedule[slot];
+    if (Array.isArray(raw)) return [String(raw[0] || ""), String(raw[1] || "")];
+    if (typeof raw === "string" && raw) return [raw, ""];
+    return ["", ""];
+  }
+
+  function setSchedCell(slot, colIdx, val) {
+    const pair = getSchedPair(slot);
+    pair[colIdx] = String(val || "");
+    if (!pair[0].trim() && !pair[1].trim()) {
+      delete state.campSchedule[slot];
+    } else {
+      state.campSchedule[slot] = [pair[0], pair[1]];
+    }
+  }
+
   function renderCampSchedule() {
     const chipsWrap = document.getElementById("camp-preset-chips");
     chipsWrap.innerHTML = CAMP_SCHEDULE_PRESETS.map(
@@ -2299,7 +2323,7 @@
 
     const grid = document.getElementById("camp-schedule-grid");
     grid.innerHTML = CAMP_TIME_SLOTS.map((slot, idx) => {
-      const val = state.campSchedule[slot] || "";
+      const pair = getSchedPair(slot);
       const lightCls =
         slot === "05:00"
           ? "is-predawn"
@@ -2316,33 +2340,48 @@
           : slot === "06:00"
           ? `🌅 ${slot}`
           : slot;
+      const cellsHtml = [0, 1]
+        .map((colIdx) => {
+          const val = pair[colIdx];
+          const ph = colIdx === 0 ? "Activity 1 — type or drag" : "Activity 2 (optional)";
+          return `
+            <div class="camp-sched-cell ${val ? "has-activity" : ""}" data-drop-slot="${slot}" data-drop-col="${colIdx}" ${val ? 'draggable="true"' : ""}>
+              ${val ? '<span class="camp-drag-handle" title="Drag to another time" aria-hidden="true">⋮⋮</span>' : ""}
+              <input type="text" class="camp-sched-input" data-input-slot="${slot}" data-input-col="${colIdx}" value="${escapeHtml(val)}" placeholder="${ph}">
+              ${
+                val
+                  ? `<div class="camp-sched-actions">
+                      ${idx > 0 ? `<button type="button" class="camp-move-btn" data-move-slot="${slot}" data-move-col="${colIdx}" data-move-dir="-1" title="Move earlier">↑</button>` : ""}
+                      ${idx < CAMP_TIME_SLOTS.length - 1 ? `<button type="button" class="camp-move-btn" data-move-slot="${slot}" data-move-col="${colIdx}" data-move-dir="1" title="Move later">↓</button>` : ""}
+                      <button type="button" class="camp-move-btn camp-clear-slot" data-clear-slot="${slot}" data-clear-col="${colIdx}" title="Clear">×</button>
+                    </div>`
+                  : ""
+              }
+            </div>
+          `;
+        })
+        .join("");
+
       return `
         <div class="camp-sched-row" data-sched-slot="${slot}">
           <div class="camp-sched-time ${lightCls}">${timeLabel}</div>
-          <div class="camp-sched-cell ${val ? "has-activity" : ""}" data-drop-slot="${slot}" ${val ? 'draggable="true"' : ""}>
-            ${val ? '<span class="camp-drag-handle" title="Drag to another time" aria-hidden="true">⋮⋮</span>' : ""}
-            <input type="text" class="camp-sched-input" data-input-slot="${slot}" value="${escapeHtml(val)}" placeholder="Empty — type or drag an activity here">
-            ${
-              val
-                ? `<div class="camp-sched-actions">
-                    ${idx > 0 ? `<button type="button" class="camp-move-btn" data-move-slot="${slot}" data-move-dir="-1" title="Move earlier">↑</button>` : ""}
-                    ${idx < CAMP_TIME_SLOTS.length - 1 ? `<button type="button" class="camp-move-btn" data-move-slot="${slot}" data-move-dir="1" title="Move later">↓</button>` : ""}
-                    <button type="button" class="camp-move-btn camp-clear-slot" data-clear-slot="${slot}" title="Clear slot">×</button>
-                  </div>`
-                : ""
-            }
-          </div>
+          <div class="camp-sched-cols">${cellsHtml}</div>
         </div>
       `;
     }).join("");
 
-    // Preset chip click -> fill first empty slot
+    // Preset chip click -> fill first empty slot (prefers Col 1, then Col 2)
     chipsWrap.querySelectorAll("[data-preset-label]").forEach((chip) => {
       chip.addEventListener("click", () => {
         const label = chip.dataset.presetLabel;
-        const emptySlot = CAMP_TIME_SLOTS.find((s) => !state.campSchedule[s]);
-        if (!emptySlot) return;
-        state.campSchedule[emptySlot] = label;
+        let targetSlot = CAMP_TIME_SLOTS.find((s) => !getSchedPair(s)[0].trim());
+        let targetCol = 0;
+        if (!targetSlot) {
+          targetSlot = CAMP_TIME_SLOTS.find((s) => !getSchedPair(s)[1].trim());
+          targetCol = 1;
+        }
+        if (!targetSlot) return;
+        setSchedCell(targetSlot, targetCol, label);
         saveState();
         renderCampSchedule();
       });
@@ -2355,9 +2394,8 @@
     grid.querySelectorAll("[data-input-slot]").forEach((inp) => {
       inp.addEventListener("input", (e) => {
         const slot = inp.dataset.inputSlot;
-        const v = e.target.value.trim();
-        if (v) state.campSchedule[slot] = e.target.value;
-        else delete state.campSchedule[slot];
+        const colIdx = Number(inp.dataset.inputCol);
+        setSchedCell(slot, colIdx, e.target.value);
         saveState();
       });
       inp.addEventListener("blur", () => {
@@ -2369,16 +2407,15 @@
     grid.querySelectorAll("[data-move-slot]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const slot = btn.dataset.moveSlot;
+        const colIdx = Number(btn.dataset.moveCol);
         const dir = Number(btn.dataset.moveDir);
         const idx = CAMP_TIME_SLOTS.indexOf(slot);
         const targetSlot = CAMP_TIME_SLOTS[idx + dir];
         if (!targetSlot) return;
-        const curVal = state.campSchedule[slot] || "";
-        const tgtVal = state.campSchedule[targetSlot] || "";
-        if (tgtVal) state.campSchedule[slot] = tgtVal;
-        else delete state.campSchedule[slot];
-        if (curVal) state.campSchedule[targetSlot] = curVal;
-        else delete state.campSchedule[targetSlot];
+        const curVal = getSchedPair(slot)[colIdx];
+        const tgtVal = getSchedPair(targetSlot)[colIdx];
+        setSchedCell(slot, colIdx, tgtVal);
+        setSchedCell(targetSlot, colIdx, curVal);
         saveState();
         renderCampSchedule();
       });
@@ -2386,19 +2423,20 @@
 
     grid.querySelectorAll("[data-clear-slot]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        delete state.campSchedule[btn.dataset.clearSlot];
+        setSchedCell(btn.dataset.clearSlot, Number(btn.dataset.clearCol), "");
         saveState();
         renderCampSchedule();
       });
     });
 
-    // Drag & Drop between fixed time slots
+    // Drag & Drop between any of the 2-column fixed time slots
     grid.querySelectorAll("[data-drop-slot]").forEach((cell) => {
       const slot = cell.dataset.dropSlot;
+      const colIdx = Number(cell.dataset.dropCol);
       cell.addEventListener("dragstart", (e) => {
-        if (!state.campSchedule[slot]) return;
+        if (!getSchedPair(slot)[colIdx].trim()) return;
         cell.classList.add("is-dragging");
-        e.dataTransfer.setData("text/plain", JSON.stringify({ type: "slot", fromSlot: slot }));
+        e.dataTransfer.setData("text/plain", JSON.stringify({ type: "slot", fromSlot: slot, fromCol: colIdx }));
       });
       cell.addEventListener("dragend", () => {
         cell.classList.remove("is-dragging");
@@ -2419,14 +2457,16 @@
         } catch (_) {}
         if (!payload) return;
         if (payload.type === "preset" && payload.label) {
-          state.campSchedule[slot] = payload.label;
-        } else if (payload.type === "slot" && payload.fromSlot && payload.fromSlot !== slot) {
-          const fromVal = state.campSchedule[payload.fromSlot] || "";
-          const toVal = state.campSchedule[slot] || "";
-          if (toVal) state.campSchedule[payload.fromSlot] = toVal;
-          else delete state.campSchedule[payload.fromSlot];
-          if (fromVal) state.campSchedule[slot] = fromVal;
-          else delete state.campSchedule[slot];
+          setSchedCell(slot, colIdx, payload.label);
+        } else if (
+          payload.type === "slot" &&
+          payload.fromSlot &&
+          (payload.fromSlot !== slot || payload.fromCol !== colIdx)
+        ) {
+          const fromVal = getSchedPair(payload.fromSlot)[payload.fromCol];
+          const toVal = getSchedPair(slot)[colIdx];
+          setSchedCell(payload.fromSlot, payload.fromCol, toVal);
+          setSchedCell(slot, colIdx, fromVal);
         }
         saveState();
         renderCampSchedule();
