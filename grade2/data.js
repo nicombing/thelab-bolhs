@@ -785,24 +785,24 @@ window.G2_DATA = {
   campScheduleWeeks: [
     {
       id: "week1",
-      label: "Week 1 (Dec 22 – Dec 26)",
+      label: "Week 1 (Dec 21 – Dec 25)",
       days: [
+        { dateKey: "2026-12-21", label: "Mon • Dec 21" },
         { dateKey: "2026-12-22", label: "Tue • Dec 22" },
         { dateKey: "2026-12-23", label: "Wed • Dec 23" },
         { dateKey: "2026-12-24", label: "Thu • Dec 24" },
-        { dateKey: "2026-12-25", label: "Fri • Dec 25" },
-        { dateKey: "2026-12-26", label: "Sat • Dec 26" }
+        { dateKey: "2026-12-25", label: "Fri • Dec 25" }
       ]
     },
     {
       id: "week2",
-      label: "Week 2 (Dec 29 – Jan 2)",
+      label: "Week 2 (Dec 28 – Jan 1)",
       days: [
+        { dateKey: "2026-12-28", label: "Mon • Dec 28" },
         { dateKey: "2026-12-29", label: "Tue • Dec 29" },
         { dateKey: "2026-12-30", label: "Wed • Dec 30" },
         { dateKey: "2026-12-31", label: "Thu • Dec 31" },
-        { dateKey: "2027-01-01", label: "Fri • Jan 1" },
-        { dateKey: "2027-01-02", label: "Sat • Jan 2" }
+        { dateKey: "2027-01-01", label: "Fri • Jan 1" }
       ]
     }
   ],

@@ -4362,7 +4362,7 @@ textarea {
 .xtile-card-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
   padding: 0 2px;
 }
@@ -4372,12 +4372,36 @@ textarea {
   font-size: 1rem;
   font-weight: 800;
   color: var(--text-primary);
+  margin-right: 4px;
 }
 
 .xtile-card-head span {
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--text-muted);
+}
+
+.xtile-copy-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.xtile-copy-btn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--text-secondary);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.xtile-copy-btn:hover {
+  border-color: var(--accent-teal);
+  color: var(--accent-teal-hover);
+  background: var(--accent-teal-soft);
 }
 
 .xtile-place-box {

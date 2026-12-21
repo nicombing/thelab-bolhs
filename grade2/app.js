@@ -2384,10 +2384,11 @@
 
     const boardEl = document.getElementById("camp-schedule-grid");
     boardEl.innerHTML = weekObj.days
-      .map((dayInfo) => {
+      .map((dayInfo, dayIdx) => {
         const dKey = dayInfo.dateKey;
         const dSched = getDaySchedule(dKey);
         const [dayName, dateLabel] = dayInfo.label.split("•").map((s) => s.trim());
+        const nextDay = weekObj.days[dayIdx + 1];
 
         const renderSlotRow = (slot) => {
           const pair = getDaySchedPair(dKey, slot);
@@ -2429,8 +2430,14 @@
         return `
           <article class="xtile-card">
             <div class="xtile-card-head">
-              <strong>${escapeHtml(dayName)}</strong>
-              <span>${escapeHtml(dateLabel || "")}</span>
+              <div>
+                <strong>${escapeHtml(dayName)}</strong>
+                <span>${escapeHtml(dateLabel || "")}</span>
+              </div>
+              <div class="xtile-copy-actions">
+                ${nextDay ? `<button type="button" class="xtile-copy-btn" data-copy-next="${dKey}|${nextDay.dateKey}" title="Duplicate to ${escapeHtml(nextDay.label)}">→</button>` : ""}
+                <button type="button" class="xtile-copy-btn" data-copy-all="${dKey}" title="Duplicate to all 5 days in this week">⧉ All</button>
+              </div>
             </div>
             <div class="xtile-place-box">
               <span aria-hidden="true">📍</span>
@@ -2464,6 +2471,42 @@
       });
       chip.addEventListener("dragstart", (e) => {
         e.dataTransfer.setData("text/plain", JSON.stringify({ type: "preset", label: chip.dataset.presetLabel }));
+      });
+    });
+
+    // Duplicate day schedule to next day or all 5 days
+    const cloneSlots = (srcSlots) => {
+      const out = {};
+      Object.keys(srcSlots || {}).forEach((s) => {
+        const v = srcSlots[s];
+        out[s] = Array.isArray(v) ? [v[0] || "", v[1] || ""] : [String(v || ""), ""];
+      });
+      return out;
+    };
+
+    boardEl.querySelectorAll("[data-copy-next]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [srcKey, dstKey] = btn.dataset.copyNext.split("|");
+        const src = getDaySchedule(srcKey);
+        const dst = getDaySchedule(dstKey);
+        dst.slots = cloneSlots(src.slots);
+        saveState();
+        renderCampSchedule();
+      });
+    });
+
+    boardEl.querySelectorAll("[data-copy-all]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const srcKey = btn.dataset.copyAll;
+        const src = getDaySchedule(srcKey);
+        weekObj.days.forEach((d) => {
+          if (d.dateKey !== srcKey) {
+            const dst = getDaySchedule(d.dateKey);
+            dst.slots = cloneSlots(src.slots);
+          }
+        });
+        saveState();
+        renderCampSchedule();
       });
     });
 
