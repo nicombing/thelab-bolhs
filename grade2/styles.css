@@ -4254,9 +4254,100 @@ textarea {
   gap: 8px;
 }
 
+.camp-sched-week-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.camp-sched-day-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.camp-sched-day-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-soft);
+  background: var(--bg-surface);
+  cursor: pointer;
+  text-align: center;
+}
+
+.camp-sched-day-btn.is-selected {
+  border-color: var(--accent-teal);
+  background: var(--accent-teal-soft);
+}
+
+.camp-sched-day-btn strong {
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+
+.camp-sched-day-btn small {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.camp-place-visit-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-tint-sky);
+  border: 1.5px solid #93c5fd;
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.camp-place-visit-row label {
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.camp-place-visit-row .text-input {
+  padding: 6px 10px;
+  font-size: 0.9rem;
+}
+
+.camp-schedule-grid.is-compact {
+  gap: 4px;
+}
+
+.camp-schedule-grid.is-compact .camp-sched-cell {
+  padding: 3px 8px;
+}
+
+.camp-schedule-grid.is-compact .camp-sched-input {
+  font-size: 0.86rem;
+}
+
+.camp-schedule-grid.is-compact .camp-sched-time {
+  font-size: 0.8rem;
+  padding: 2px 4px;
+}
+
 @media (max-width: 760px) {
-  .camp-sched-cols {
+  .camp-sched-cols,
+  .camp-sched-day-tabs {
     grid-template-columns: 1fr;
+  }
+
+  .camp-place-visit-row {
+    flex-direction: column;
+    align-items: stretch;
   }
 }
 

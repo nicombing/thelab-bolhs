@@ -872,20 +872,28 @@
           </section>
         </div>
 
-        <!-- SUB-PANEL 2: 30-MIN DRAGGABLE SCHEDULE -->
+        <!-- SUB-PANEL 2: DAILY SCHEDULE (WEEK 1 & WEEK 2, 5 DAYS EACH) -->
         <div id="camp-panel-schedule" class="camp-subpanel hidden">
           <section class="camp-schedule-card" aria-labelledby="camp-schedule-title">
             <div class="camp-skills-head">
               <div>
-                <span class="section-tag tag-amber">30-Minute Intervals • Fixed Time on Left</span>
+                <span class="section-tag tag-amber">Daily Schedule • Fixed Time on Left</span>
                 <h2 id="camp-schedule-title">My Daily Camp Schedule</h2>
-                <p class="card-sub">Type an activity, tap a quick chip, or drag any activity block to a new time slot. The time column on the left stays fixed!</p>
+                <p class="card-sub">Switch Week 1 or Week 2, pick a day, add a Place Visit (like a Museum), and drag activities between time slots.</p>
               </div>
-              <button type="button" id="camp-schedule-clear-btn" class="btn btn-secondary btn-sm">Clear Empty / Reset</button>
+              <button type="button" id="camp-schedule-clear-btn" class="btn btn-secondary btn-sm">Clear This Day</button>
+            </div>
+
+            <div class="camp-sched-week-tabs" id="camp-sched-week-tabs" role="tablist" aria-label="Schedule weeks"></div>
+            <div class="camp-sched-day-tabs" id="camp-sched-day-tabs" role="tablist" aria-label="Schedule days"></div>
+
+            <div class="camp-place-visit-row">
+              <label for="camp-place-visit-input">📍 Place Visit / Outing Today:</label>
+              <input type="text" id="camp-place-visit-input" class="text-input" placeholder="Example: Science Museum, Zoo, Park, Market...">
             </div>
 
             <div class="camp-preset-chips" id="camp-preset-chips" aria-label="Draggable activity chips"></div>
-            <div id="camp-schedule-grid" class="camp-schedule-grid"></div>
+            <div id="camp-schedule-grid" class="camp-schedule-grid is-compact"></div>
           </section>
         </div>
 

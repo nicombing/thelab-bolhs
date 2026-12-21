@@ -775,11 +775,36 @@ window.G2_DATA = {
   ],
 
   campSchedulePresets: [
-    "Breathing", "Devotion", "Praying for Others", "Jogging", "Exercise",
+    "Place Visit / Museum", "Breathing", "Devotion", "Praying for Others", "Jogging", "Exercise",
     "Taekwondo", "Coop Eggs", "Journaling", "10 Praises", "Greet 5 People",
     "Daily Sudoku", "English Class", "Music Class", "Crochet Class",
     "Cooking Class", "Drawing Class", "Carpentry Class",
     "Reading", "Guitar", "Public Speaking", "Free Play", "Rest"
+  ],
+
+  campScheduleWeeks: [
+    {
+      id: "week1",
+      label: "Week 1 (Dec 22 – Dec 26)",
+      days: [
+        { dateKey: "2026-12-22", label: "Tue • Dec 22" },
+        { dateKey: "2026-12-23", label: "Wed • Dec 23" },
+        { dateKey: "2026-12-24", label: "Thu • Dec 24" },
+        { dateKey: "2026-12-25", label: "Fri • Dec 25" },
+        { dateKey: "2026-12-26", label: "Sat • Dec 26" }
+      ]
+    },
+    {
+      id: "week2",
+      label: "Week 2 (Dec 29 – Jan 2)",
+      days: [
+        { dateKey: "2026-12-29", label: "Tue • Dec 29" },
+        { dateKey: "2026-12-30", label: "Wed • Dec 30" },
+        { dateKey: "2026-12-31", label: "Thu • Dec 31" },
+        { dateKey: "2027-01-01", label: "Fri • Jan 1" },
+        { dateKey: "2027-01-02", label: "Sat • Jan 2" }
+      ]
+    }
   ],
 
   campClasses: [

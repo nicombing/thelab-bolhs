@@ -30,6 +30,7 @@
   const CAMP_SUDOKU_SOLUTIONS = DATA.campSudokuSolutions || [];
   const CAMP_SUDOKU_MASKS = DATA.campSudokuMasks || [];
   const CAMP_SCHEDULE_PRESETS = DATA.campSchedulePresets || [];
+  const CAMP_SCHEDULE_WEEKS = DATA.campScheduleWeeks || [];
   const CAMP_DAYS = DATA.campDays || [];
   const CAMP_TIME_SLOTS = (() => {
     const slots = [];
@@ -53,6 +54,8 @@
   let coopLastAnimatedBox = null;
   let campSelectedDateKey = getInitialCampDateKey();
   let activeCampTab = "missions";
+  let activeScheduleWeek = "week1";
+  let activeScheduleDateKey = "2026-12-22";
   let selectedSudokuCell = null;
   let sudokuFeedbackMsg = "";
   let breathTimer = null;
@@ -254,6 +257,9 @@
       coopLogs: {},
       campLogs: {},
       campSchedule: defaultCampSchedule(),
+      campSchedules: {
+        "2026-12-22": { placeVisit: "", slots: defaultCampSchedule() }
+      },
       tasks: tasksMap,
       projects: projectsMap,
       feedback: {},
@@ -369,6 +375,33 @@
         }
       });
       base.campSchedule = sched;
+    }
+    if (raw.campSchedules && typeof raw.campSchedules === "object") {
+      const allScheds = {};
+      Object.keys(raw.campSchedules).forEach((dKey) => {
+        const entry = raw.campSchedules[dKey];
+        if (!entry || typeof entry !== "object") return;
+        const slots = {};
+        if (entry.slots && typeof entry.slots === "object") {
+          CAMP_TIME_SLOTS.forEach((slot) => {
+            const v = entry.slots[slot];
+            if (Array.isArray(v)) {
+              const a = String(v[0] || "");
+              const b = String(v[1] || "");
+              if (a || b) slots[slot] = [a, b];
+            } else if (v) {
+              slots[slot] = [String(v), ""];
+            }
+          });
+        }
+        allScheds[dKey] = {
+          placeVisit: String(entry.placeVisit || ""),
+          slots
+        };
+      });
+      base.campSchedules = allScheds;
+    } else if (Object.keys(base.campSchedule).length > 0) {
+      base.campSchedules["2026-12-22"] = { placeVisit: "", slots: base.campSchedule };
     }
     if (raw.tasks && typeof raw.tasks === "object") {
       TASKS.forEach((t) => {
@@ -2297,24 +2330,82 @@
     }, 1000);
   }
 
+  function getActiveDaySchedule() {
+    if (!state.campSchedules) state.campSchedules = {};
+    if (!state.campSchedules[activeScheduleDateKey]) {
+      state.campSchedules[activeScheduleDateKey] = { placeVisit: "", slots: {} };
+    }
+    return state.campSchedules[activeScheduleDateKey];
+  }
+
   function getSchedPair(slot) {
-    const raw = state.campSchedule[slot];
+    const daySched = getActiveDaySchedule();
+    const raw = daySched.slots[slot];
     if (Array.isArray(raw)) return [String(raw[0] || ""), String(raw[1] || "")];
     if (typeof raw === "string" && raw) return [raw, ""];
     return ["", ""];
   }
 
   function setSchedCell(slot, colIdx, val) {
+    const daySched = getActiveDaySchedule();
     const pair = getSchedPair(slot);
     pair[colIdx] = String(val || "");
     if (!pair[0].trim() && !pair[1].trim()) {
-      delete state.campSchedule[slot];
+      delete daySched.slots[slot];
     } else {
-      state.campSchedule[slot] = [pair[0], pair[1]];
+      daySched.slots[slot] = [pair[0], pair[1]];
     }
   }
 
   function renderCampSchedule() {
+    const weekObj = CAMP_SCHEDULE_WEEKS.find((w) => w.id === activeScheduleWeek) || CAMP_SCHEDULE_WEEKS[0];
+    if (weekObj && !weekObj.days.some((d) => d.dateKey === activeScheduleDateKey)) {
+      activeScheduleDateKey = weekObj.days[0].dateKey;
+    }
+
+    const weekTabsEl = document.getElementById("camp-sched-week-tabs");
+    weekTabsEl.innerHTML = CAMP_SCHEDULE_WEEKS.map(
+      (w) =>
+        `<button type="button" class="filter-pill ${w.id === activeScheduleWeek ? "is-active" : ""}" data-sched-week="${escapeHtml(w.id)}" role="tab" aria-selected="${w.id === activeScheduleWeek}">${escapeHtml(w.label)}</button>`
+    ).join("");
+
+    weekTabsEl.querySelectorAll("[data-sched-week]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeScheduleWeek = btn.dataset.schedWeek;
+        const nextWeek = CAMP_SCHEDULE_WEEKS.find((w) => w.id === activeScheduleWeek);
+        if (nextWeek && nextWeek.days.length) activeScheduleDateKey = nextWeek.days[0].dateKey;
+        renderCampSchedule();
+      });
+    });
+
+    const dayTabsEl = document.getElementById("camp-sched-day-tabs");
+    if (weekObj) {
+      dayTabsEl.innerHTML = weekObj.days
+        .map((d) => {
+          const dSched = state.campSchedules && state.campSchedules[d.dateKey];
+          const count = dSched && dSched.slots ? Object.keys(dSched.slots).length : 0;
+          const hasVisit = Boolean(dSched && dSched.placeVisit && dSched.placeVisit.trim());
+          return `
+            <button type="button" class="camp-sched-day-btn ${d.dateKey === activeScheduleDateKey ? "is-selected" : ""}" data-sched-day="${d.dateKey}" role="tab" aria-selected="${d.dateKey === activeScheduleDateKey}">
+              <strong>${escapeHtml(d.label)}</strong>
+              <small>${hasVisit ? `📍 ${escapeHtml(dSched.placeVisit.trim())}` : `${count} slots`}</small>
+            </button>
+          `;
+        })
+        .join("");
+
+      dayTabsEl.querySelectorAll("[data-sched-day]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeScheduleDateKey = btn.dataset.schedDay;
+          renderCampSchedule();
+        });
+      });
+    }
+
+    const daySched = getActiveDaySchedule();
+    const placeInp = document.getElementById("camp-place-visit-input");
+    placeInp.value = daySched.placeVisit || "";
+
     const chipsWrap = document.getElementById("camp-preset-chips");
     chipsWrap.innerHTML = CAMP_SCHEDULE_PRESETS.map(
       (label) =>
@@ -3274,8 +3365,13 @@
 
     document.getElementById("camp-breath-start-btn").addEventListener("click", startRocketBreath);
 
+    document.getElementById("camp-place-visit-input").addEventListener("input", (e) => {
+      getActiveDaySchedule().placeVisit = e.target.value;
+      saveState();
+    });
+
     document.getElementById("camp-schedule-clear-btn").addEventListener("click", () => {
-      state.campSchedule = {};
+      state.campSchedules[activeScheduleDateKey] = { placeVisit: "", slots: {} };
       saveState();
       renderCampSchedule();
     });
