@@ -699,10 +699,10 @@ window.G2_DATA = {
   ],
 
   campPhases: [
-    { id: 1, title: "Phase 1: I Am Precious", days: "Days 1–4 (Dec 21–24)", color: "amber", desc: "Know your true value and spot made-up world standards." },
-    { id: 2, title: "Phase 2: Steady Heart", days: "Days 5–8 (Dec 25–28)", color: "lavender", desc: "Build EQ, patience, and a heart that appreciates others." },
-    { id: 3, title: "Phase 3: My Voice Matters", days: "Days 9–12 (Dec 29–Jan 1)", color: "sky", desc: "Step out in the community and share your voice clearly." },
-    { id: 4, title: "Phase 4: Strong & Confident", days: "Days 13–16 (Jan 2–5)", color: "emerald", desc: "Combine bravery, speaking, and Taekwondo in your finale!" }
+    { id: 1, title: "Phase 1: I Am Precious", days: "Days 1–4 (Dec 22–25)", color: "amber", desc: "Know your true value and spot made-up world standards." },
+    { id: 2, title: "Phase 2: Steady Heart", days: "Days 5–8 (Dec 26–29)", color: "lavender", desc: "Build EQ, patience, and a heart that appreciates others." },
+    { id: 3, title: "Phase 3: My Voice Matters", days: "Days 9–12 (Dec 30–Jan 2)", color: "sky", desc: "Step out in the community and share your voice clearly." },
+    { id: 4, title: "Phase 4: Strong & Confident", days: "Days 13–16 (Jan 3–6)", color: "emerald", desc: "Combine bravery, speaking, and Taekwondo in your finale!" }
   ],
 
   campSpeakingStages: [
@@ -848,7 +848,7 @@ window.G2_DATA = {
 
   campDays: [
     {
-      day: 1, dateKey: "2026-12-21", label: "Dec 21", phase: 1, title: "Day 1: You Are Precious",
+      day: 1, dateKey: "2026-12-22", label: "Dec 22", phase: 1, title: "Day 1: You Are Precious",
       anchor: "Before you do anything today, remember: you are already precious just as you are. Nobody's made-up rule decides your worth!",
       scenario: {
         question: "An ad says you need an expensive toy to be cool. What is true?",
@@ -862,7 +862,7 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 2, dateKey: "2026-12-22", label: "Dec 22", phase: 1, title: "Day 2: Spot the Fake Standard",
+      day: 2, dateKey: "2026-12-23", label: "Dec 23", phase: 1, title: "Day 2: Spot the Fake Standard",
       anchor: "People sometimes judge by height, clothes, or toys—but those are made-up standards. True value is inside your character!",
       scenario: {
         question: "Someone teases you and says 'You're not as fast as him.' What should you remember?",
@@ -876,7 +876,7 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 3, dateKey: "2026-12-23", label: "Dec 23", phase: 1, title: "Day 3: Independent & Happy",
+      day: 3, dateKey: "2026-12-24", label: "Dec 24", phase: 1, title: "Day 3: Independent & Happy",
       anchor: "You are independent! If friends don't want to play with you, you can still have a great time doing what is good for you.",
       scenario: {
         question: "Some kids say 'We don't want to play with you right now.' What should you do?",
@@ -890,7 +890,7 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 4, dateKey: "2026-12-24", label: "Dec 24", phase: 1, title: "Day 4: Sharing My Light",
+      day: 4, dateKey: "2026-12-25", label: "Dec 25", phase: 1, title: "Day 4: Sharing My Light",
       anchor: "Because you know you are valued, you don't need to hide! You can share your ideas and joy with others.",
       scenario: {
         question: "Why do we practice Taekwondo and speaking?",
@@ -904,7 +904,7 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 5, dateKey: "2026-12-25", label: "Dec 25", phase: 2, title: "Day 5: Grateful, Never Jealous",
+      day: 5, dateKey: "2026-12-26", label: "Dec 26", phase: 2, title: "Day 5: Grateful, Never Jealous",
       anchor: "Other people's life is not your life! Be grateful for what you have and enjoy it without jealousy.",
       scenario: {
         question: "A friend has a cool new gadget or something you don't have. What is the strongest mindset?",
@@ -918,7 +918,7 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 6, dateKey: "2026-12-26", label: "Dec 26", phase: 2, title: "Day 6: Unhurried Patience",
+      day: 6, dateKey: "2026-12-27", label: "Dec 27", phase: 2, title: "Day 6: Unhurried Patience",
       anchor: "Patience shows strength! You don't need to rush—good things grow step by step.",
       missions: [
         { id: "d6-m1", cat: "patience", text: "Spend 15 minutes doing one careful activity (writing, drawing, or Lego) without rushing." },
@@ -926,7 +926,7 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 7, dateKey: "2026-12-27", label: "Dec 27", phase: 2, title: "Day 7: Lifting Others Up",
+      day: 7, dateKey: "2026-12-28", label: "Dec 28", phase: 2, title: "Day 7: Lifting Others Up",
       anchor: "Kids who know they are precious love cheering for others! Every praise you give makes the world brighter.",
       scenario: {
         question: "Your friend wins a game you wanted to win. What shows a steady, valued heart?",
@@ -940,7 +940,7 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 8, dateKey: "2026-12-28", label: "Dec 28", phase: 2, title: "Day 8: Market & Calm Heart",
+      day: 8, dateKey: "2026-12-29", label: "Dec 29", phase: 2, title: "Day 8: Market & Calm Heart",
       anchor: "Mistakes don't make you smaller—they are just fuel for learning!",
       missions: [
         { id: "d8-m1", cat: "eq", text: "When you make a mistake or lose a game today, smile and say: 'That's okay, I'll try again!'" },
@@ -948,7 +948,7 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 9, dateKey: "2026-12-29", label: "Dec 29", phase: 3, title: "Day 9: Leader, Not a Follower",
+      day: 9, dateKey: "2026-12-30", label: "Dec 30", phase: 3, title: "Day 9: Leader, Not a Follower",
       anchor: "You don't need to follow others into what is unfit for you! Be yourself—and others may follow your good lead.",
       scenario: {
         question: "Some kids are teasing someone or doing something unsafe and say 'Come on, do it too!' What does a leader do?",
@@ -962,7 +962,7 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 10, dateKey: "2026-12-30", label: "Dec 30", phase: 3, title: "Day 10: My Voice Matters",
+      day: 10, dateKey: "2026-12-31", label: "Dec 31", phase: 3, title: "Day 10: My Voice Matters",
       anchor: "Your thoughts and ideas are worth hearing. Speak clearly so people can enjoy what you have to say!",
       missions: [
         { id: "d10-m1", cat: "speaking", text: "Stage 2 Target: Stand at your home podium/pulpit and present your 1-minute summary to everyone in the house with eye contact!" },
@@ -970,7 +970,7 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 11, dateKey: "2026-12-31", label: "Dec 31", phase: 3, title: "Day 11: Year-End Gratitude",
+      day: 11, dateKey: "2027-01-01", label: "Jan 1", phase: 3, title: "Day 11: Year-End Gratitude",
       anchor: "Looking back with thankfulness makes your heart strong and joyful for the new year!",
       missions: [
         { id: "d11-m1", cat: "appreciate", text: "Thank Ayah, Ibu, and Adik for 1 special memory from this year." },
@@ -978,7 +978,7 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 12, dateKey: "2027-01-01", label: "Jan 1", phase: 3, title: "Day 12: New Year Brave Voice",
+      day: 12, dateKey: "2027-01-02", label: "Jan 2", phase: 3, title: "Day 12: New Year Brave Voice",
       anchor: "Happy New Year! Step into this year knowing you are valued, loved, and ready to shine.",
       missions: [
         { id: "d12-m1", cat: "speaking", text: "Stage 3 Target: Summarize a favorite story or video below and present it to cousins, aunts, or uncles!" },
@@ -986,7 +986,7 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 13, dateKey: "2027-01-02", label: "Jan 2", phase: 4, title: "Day 13: Friendly & Brave",
+      day: 13, dateKey: "2027-01-03", label: "Jan 3", phase: 4, title: "Day 13: Friendly & Brave",
       anchor: "Real bravery is being friendly and kind even when you feel a little nervous.",
       missions: [
         { id: "d13-m1", cat: "esteem", text: "Start a friendly chat with a neighbor, cousin, or community friend ('Hi! How are you?')." },
@@ -994,7 +994,7 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 14, dateKey: "2027-01-03", label: "Jan 3", phase: 4, title: "Day 14: Show & Tell Star",
+      day: 14, dateKey: "2027-01-04", label: "Jan 4", phase: 4, title: "Day 14: Show & Tell Star",
       anchor: "You have practiced every day—your body, heart, and voice are growing stronger!",
       missions: [
         { id: "d14-m1", cat: "speaking", text: "Stage 3 Target: Big Family Show & Tell—present your summary to cousins, aunts, and uncles. You are precious & ready!" },
@@ -1002,7 +1002,7 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 15, dateKey: "2027-01-04", label: "Jan 4", phase: 4, title: "Day 15: Courageous Heart",
+      day: 15, dateKey: "2027-01-05", label: "Jan 5", phase: 4, title: "Day 15: Courageous Heart",
       anchor: "You don't need the world's applause to know you are awesome—you bring courage wherever you go!",
       missions: [
         { id: "d15-m1", cat: "brave", text: "Real-World Confidence: Handle a market/store payment or ask a clear question out loud in front of 3+ people!" },
@@ -1010,7 +1010,7 @@ window.G2_DATA = {
       ]
     },
     {
-      day: 16, dateKey: "2027-01-05", label: "Jan 5", phase: 4, title: "Day 16: Camp Commander Finale!",
+      day: 16, dateKey: "2027-01-06", label: "Jan 6", phase: 4, title: "Day 16: Camp Commander Finale!",
       anchor: "16 days complete! You are precious, brave, kind, and strong—keep shining every day!",
       missions: [
         { id: "d16-m1", cat: "speaking", text: "Stage 3 Finale: Present your favorite Camp book/video summary + 3 lessons to the whole extended family (cousins, aunts & uncles)!" },

@@ -7,6 +7,7 @@
 
   const STORAGE_KEY = "thelab_g2_worksheet_v1";
   const ROUTINES_VERSION = 2;
+  const RECORD_RESET_VERSION = 2;
   const PARENT_PASSCODES = ["2026", "qw3rty"];
   const MIN_WORDS_GOAL = 15;
   const MIN_SENTENCES_GOAL = 2;
@@ -83,7 +84,7 @@
     const today = getTodayKey();
     const match = CAMP_DAYS.find((d) => d.dateKey === today);
     if (match) return match.dateKey;
-    return CAMP_DAYS.length ? CAMP_DAYS[0].dateKey : "2026-12-21";
+    return CAMP_DAYS.length ? CAMP_DAYS[0].dateKey : "2026-12-22";
   }
 
   function parseDateKey(key) {
@@ -247,6 +248,7 @@
     return {
       profile: Object.assign({}, DATA.defaultProfile),
       routinesVersion: ROUTINES_VERSION,
+      recordResetVersion: RECORD_RESET_VERSION,
       routines: (DATA.defaultRoutines || []).map((r) => Object.assign({}, r)),
       routineLogs: {},
       coopLogs: {},
@@ -262,6 +264,20 @@
   function normalizeState(raw) {
     const base = createBaseState();
     if (!raw || typeof raw !== "object") return base;
+
+    if ((Number(raw.recordResetVersion) || 0) < RECORD_RESET_VERSION) {
+      if (raw.profile && typeof raw.profile === "object") {
+        base.profile = Object.assign(base.profile, raw.profile);
+      }
+      if (raw.campSchedule && typeof raw.campSchedule === "object") {
+        const sched = {};
+        CAMP_TIME_SLOTS.forEach((slot) => {
+          if (raw.campSchedule[slot]) sched[slot] = String(raw.campSchedule[slot]);
+        });
+        base.campSchedule = sched;
+      }
+      return base;
+    }
 
     if (raw.profile && typeof raw.profile === "object") {
       base.profile = Object.assign(base.profile, raw.profile);
@@ -1718,7 +1734,7 @@
       );
     });
     const cp = getCampProgress();
-    lines.push(``, `=== TRAINING CAMP (DEC 21 - JAN 5) ===`);
+    lines.push(``, `=== TRAINING CAMP (DEC 22 - JAN 6) ===`);
     lines.push(`Missions Completed: ${cp.doneMissions}/${cp.totalMissions} | Days Complete: ${cp.doneDays}/${cp.totalDays}`);
     return lines.join("\n");
   }
