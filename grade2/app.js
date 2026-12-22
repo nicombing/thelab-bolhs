@@ -2371,6 +2371,22 @@
     return "21:00";
   }
 
+  function getBlockSpan(blk) {
+    const sIdx = CAMP_TIME_SLOTS.indexOf(blk.start);
+    if (sIdx < 0) return 1;
+    const eIdx = blk.end === "21:00" ? CAMP_TIME_SLOTS.length : CAMP_TIME_SLOTS.indexOf(blk.end);
+    if (eIdx <= sIdx) return 1;
+    return Math.min(eIdx - sIdx, CAMP_TIME_SLOTS.length - sIdx);
+  }
+
+  function endSlotFromSpan(startSlot, span) {
+    const sIdx = CAMP_TIME_SLOTS.indexOf(startSlot);
+    if (sIdx < 0) return "05:30";
+    const eIdx = sIdx + span;
+    if (eIdx >= CAMP_TIME_SLOTS.length) return "21:00";
+    return CAMP_TIME_SLOTS[eIdx];
+  }
+
   function renderCampSchedule() {
     const weekObj = CAMP_SCHEDULE_WEEKS.find((w) => w.id === activeScheduleWeek) || CAMP_SCHEDULE_WEEKS[0];
     if (!weekObj) return;
@@ -2394,11 +2410,29 @@
         `<button type="button" class="camp-preset-chip" draggable="true" data-preset-label="${escapeHtml(label)}">+ ${escapeHtml(label)}</button>`
     ).join("");
 
-    const startOptions = CAMP_TIME_SLOTS.slice(0, -1);
-    const endOptions = CAMP_TIME_SLOTS.slice(1).concat(["21:00"]);
+    const slotCount = CAMP_TIME_SLOTS.length;
 
-    const boardEl = document.getElementById("camp-schedule-grid");
-    boardEl.innerHTML = weekObj.days
+    const timeAxisHtml = CAMP_TIME_SLOTS.map((slot, idx) => {
+      const lightCls =
+        slot === "05:00"
+          ? "is-predawn"
+          : slot === "05:30"
+          ? "is-dawn"
+          : slot === "06:00"
+          ? "is-sunrise"
+          : "";
+      const timeLabel =
+        slot === "05:00"
+          ? `🌙 ${slot}`
+          : slot === "05:30"
+          ? `✨ ${slot}`
+          : slot === "06:00"
+          ? `🌅 ${slot}`
+          : slot;
+      return `<div class="tb-axis-cell ${lightCls}" style="grid-row: ${idx + 1};">${timeLabel}</div>`;
+    }).join("");
+
+    const dayColumnsHtml = weekObj.days
       .map((dayInfo, dayIdx) => {
         const dKey = dayInfo.dateKey;
         const dSched = getDaySchedule(dKey);
@@ -2406,87 +2440,102 @@
         const [dayName, dateLabel] = dayInfo.label.split("•").map((s) => s.trim());
         const nextDay = weekObj.days[dayIdx + 1];
 
-        const blocksHtml = dSched.blocks.length
-          ? dSched.blocks
-              .map((blk) => {
-                const startHr = Number(String(blk.start).slice(0, 2));
-                const periodCls =
-                  blk.start === "05:00"
-                    ? "is-predawn"
-                    : blk.start === "05:30"
-                    ? "is-dawn"
-                    : startHr < 12
-                    ? "is-morning"
-                    : startHr < 18
-                    ? "is-afternoon"
-                    : "is-evening";
-                return `
-                  <div class="tb-block ${periodCls} ${blk.done ? "is-done" : ""}" draggable="true" data-tb-drag="${dKey}|${escapeHtml(blk.id)}">
-                    <div class="tb-block-top">
-                      <button type="button" class="xtile-check ${blk.done ? "is-checked" : ""}" data-tb-check="${dKey}|${escapeHtml(blk.id)}" aria-pressed="${Boolean(blk.done)}" title="Mark done">${blk.done ? "✓" : ""}</button>
-                      <span class="tb-time-pill">${escapeHtml(blk.start)}–${escapeHtml(blk.end)}</span>
-                      <button type="button" class="tb-del-btn" data-tb-del="${dKey}|${escapeHtml(blk.id)}" title="Remove block">×</button>
-                    </div>
-                    <input type="text" class="tb-title-input" data-tb-title="${dKey}|${escapeHtml(blk.id)}" value="${escapeHtml(blk.title)}" placeholder="Activity name...">
-                    <input type="text" class="tb-sub-input" data-tb-sub="${dKey}|${escapeHtml(blk.id)}" value="${escapeHtml(blk.sub || "")}" placeholder="+ optional 2nd note...">
-                  </div>
-                `;
-              })
-              .join("")
-          : `<div class="tb-empty">Drop a chip here or click <strong>+ Add Block</strong> below.</div>`;
+        const coveredRows = new Set();
+        const blockEls = [];
+        dSched.blocks.forEach((blk) => {
+          const sIdx = CAMP_TIME_SLOTS.indexOf(blk.start);
+          if (sIdx < 0) return;
+          const span = getBlockSpan(blk);
+          for (let r = sIdx; r < sIdx + span; r += 1) coveredRows.add(r);
+          const startHr = Number(String(blk.start).slice(0, 2));
+          const periodCls =
+            blk.start === "05:00"
+              ? "is-predawn"
+              : blk.start === "05:30"
+              ? "is-dawn"
+              : startHr < 12
+              ? "is-morning"
+              : startHr < 18
+              ? "is-afternoon"
+              : "is-evening";
+          blockEls.push(`
+            <div class="tb-grid-block ${periodCls} ${blk.done ? "is-done" : ""} ${span > 1 ? "is-multi" : ""} ${blk.sub ? "has-sub" : ""}" style="grid-row: ${sIdx + 1} / span ${span};" draggable="true" data-tb-drag="${dKey}|${escapeHtml(blk.id)}" data-tb-drop-slot="${dKey}|${blk.start}">
+              <div class="tb-grid-block-row">
+                <button type="button" class="xtile-check ${blk.done ? "is-checked" : ""}" data-tb-check="${dKey}|${escapeHtml(blk.id)}" aria-pressed="${Boolean(blk.done)}" title="Mark done">${blk.done ? "✓" : ""}</button>
+                <input type="text" class="tb-title-input" data-tb-title="${dKey}|${escapeHtml(blk.id)}" value="${escapeHtml(blk.title)}" placeholder="Activity...">
+                <div class="tb-span-btns">
+                  ${span > 1 ? `<button type="button" class="tb-span-btn" data-tb-span="${dKey}|${escapeHtml(blk.id)}|-1" title="Shrink 30m">-30m</button>` : ""}
+                  ${sIdx + span < slotCount ? `<button type="button" class="tb-span-btn" data-tb-span="${dKey}|${escapeHtml(blk.id)}|1" title="Block +30m">+30m</button>` : ""}
+                  <button type="button" class="tb-del-btn" data-tb-del="${dKey}|${escapeHtml(blk.id)}" title="Remove">×</button>
+                </div>
+              </div>
+              <input type="text" class="tb-sub-input" data-tb-sub="${dKey}|${escapeHtml(blk.id)}" value="${escapeHtml(blk.sub || "")}" placeholder="+ optional 2nd note...">
+            </div>
+          `);
+        });
 
-        const lastEnd = dSched.blocks.length ? dSched.blocks[dSched.blocks.length - 1].end : "05:00";
-        const defaultStart = startOptions.includes(lastEnd) ? lastEnd : "05:00";
-        const defaultEnd = nextEndSlot(defaultStart);
+        const emptySlotsHtml = CAMP_TIME_SLOTS.map((slot, sIdx) => {
+          if (coveredRows.has(sIdx)) return "";
+          return `
+            <div class="tb-empty-slot" style="grid-row: ${sIdx + 1};" data-tb-drop-slot="${dKey}|${slot}">
+              <input type="text" class="tb-slot-quick-input" data-tb-quick="${dKey}|${slot}" placeholder="·">
+            </div>
+          `;
+        }).join("");
 
         return `
-          <article class="xtile-card tb-day-card" data-tb-drop-day="${dKey}">
-            <div class="xtile-card-head">
-              <div>
-                <strong>${escapeHtml(dayName)}</strong>
-                <span>${escapeHtml(dateLabel || "")}</span>
+          <div class="tb-day-col">
+            <div class="tb-day-col-head">
+              <div class="xtile-card-head">
+                <div>
+                  <strong>${escapeHtml(dayName)}</strong>
+                  <span>${escapeHtml(dateLabel || "")}</span>
+                </div>
+                <div class="xtile-copy-actions">
+                  ${nextDay ? `<button type="button" class="xtile-copy-btn" data-copy-next="${dKey}|${nextDay.dateKey}" title="Duplicate to ${escapeHtml(nextDay.label)}">→</button>` : ""}
+                  <button type="button" class="xtile-copy-btn" data-copy-all="${dKey}" title="Duplicate to all 5 days">⧉ All</button>
+                </div>
               </div>
-              <div class="xtile-copy-actions">
-                ${nextDay ? `<button type="button" class="xtile-copy-btn" data-copy-next="${dKey}|${nextDay.dateKey}" title="Duplicate to ${escapeHtml(nextDay.label)}">→</button>` : ""}
-                <button type="button" class="xtile-copy-btn" data-copy-all="${dKey}" title="Duplicate to all 5 days in this week">⧉ All</button>
+              <div class="xtile-place-box">
+                <span aria-hidden="true">📍</span>
+                <input type="text" class="xtile-place-input" data-xtile-place="${dKey}" value="${escapeHtml(dSched.placeVisit || "")}" placeholder="Place visit (e.g. Museum)...">
               </div>
             </div>
-            <div class="xtile-place-box">
-              <span aria-hidden="true">📍</span>
-              <input type="text" class="xtile-place-input" data-xtile-place="${dKey}" value="${escapeHtml(dSched.placeVisit || "")}" placeholder="Place visit (e.g. Museum)...">
+            <div class="tb-day-slots" style="grid-template-rows: repeat(${slotCount}, 38px);">
+              ${emptySlotsHtml}
+              ${blockEls.join("")}
             </div>
-
-            <div class="tb-blocks-list">${blocksHtml}</div>
-
-            <form class="tb-add-form" data-tb-add-form="${dKey}">
-              <div class="tb-time-selects">
-                <select class="tb-select" data-tb-start="${dKey}" aria-label="Start time">
-                  ${startOptions.map((s) => `<option value="${s}" ${s === defaultStart ? "selected" : ""}>${s}</option>`).join("")}
-                </select>
-                <span>–</span>
-                <select class="tb-select" data-tb-end="${dKey}" aria-label="End time">
-                  ${endOptions.map((s) => `<option value="${s}" ${s === defaultEnd ? "selected" : ""}>${s}</option>`).join("")}
-                </select>
-              </div>
-              <div class="tb-add-row">
-                <input type="text" class="tb-add-input" data-tb-new-title="${dKey}" placeholder="New block..." required>
-                <button type="submit" class="btn btn-primary btn-sm tb-add-btn">+ Add</button>
-              </div>
-            </form>
-          </article>
+          </div>
         `;
       })
       .join("");
 
-    // Preset chips: drag or click (adds 30-min block to first day of week)
+    const boardEl = document.getElementById("camp-schedule-grid");
+    boardEl.innerHTML = `
+      <div class="tb-cal-wrap">
+        <div class="tb-axis-col">
+          <div class="tb-axis-head">Time</div>
+          <div class="tb-axis-slots" style="grid-template-rows: repeat(${slotCount}, 38px);">${timeAxisHtml}</div>
+        </div>
+        <div class="tb-days-grid">${dayColumnsHtml}</div>
+      </div>
+    `;
+
+    // Preset chips: drag or click (adds 30-min block at first open slot on first day)
     chipsWrap.querySelectorAll("[data-preset-label]").forEach((chip) => {
       chip.addEventListener("click", () => {
         const label = chip.dataset.presetLabel;
         const firstDay = weekObj.days[0];
         if (!firstDay) return;
         const dSched = getDaySchedule(firstDay.dateKey);
-        const lastEnd = dSched.blocks.length ? dSched.blocks[dSched.blocks.length - 1].end : "05:00";
-        const start = startOptions.includes(lastEnd) ? lastEnd : "05:00";
+        const occupied = new Set();
+        dSched.blocks.forEach((b) => {
+          const si = CAMP_TIME_SLOTS.indexOf(b.start);
+          const sp = getBlockSpan(b);
+          for (let r = si; r < si + sp; r += 1) occupied.add(r);
+        });
+        const openIdx = CAMP_TIME_SLOTS.findIndex((_, i) => !occupied.has(i));
+        const start = openIdx >= 0 ? CAMP_TIME_SLOTS[openIdx] : "05:00";
         dSched.blocks.push({
           id: "blk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
           start,
@@ -2545,13 +2594,55 @@
       });
     });
 
-    // Block interactions: check, delete, edit title/sub, add form
+    // Quick-fill empty slot on Enter or blur
+    boardEl.querySelectorAll("[data-tb-quick]").forEach((inp) => {
+      let committed = false;
+      const commitQuick = () => {
+        if (committed) return;
+        const val = inp.value.trim();
+        if (!val) return;
+        committed = true;
+        const [dKey, slot] = inp.dataset.tbQuick.split("|");
+        getDaySchedule(dKey).blocks.push({
+          id: "blk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          start: slot,
+          end: nextEndSlot(slot),
+          title: val,
+          sub: "",
+          done: false
+        });
+        saveState();
+        renderCampSchedule();
+      };
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commitQuick();
+        }
+      });
+      inp.addEventListener("blur", commitQuick);
+    });
+
+    // Block interactions: check, +30m/-30m stretch, delete, edit title/sub
     boardEl.querySelectorAll("[data-tb-check]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const [dKey, bId] = btn.dataset.tbCheck.split("|");
         const blk = getDaySchedule(dKey).blocks.find((b) => b.id === bId);
         if (!blk) return;
         blk.done = !blk.done;
+        saveState();
+        renderCampSchedule();
+      });
+    });
+
+    boardEl.querySelectorAll("[data-tb-span]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [dKey, bId, deltaStr] = btn.dataset.tbSpan.split("|");
+        const blk = getDaySchedule(dKey).blocks.find((b) => b.id === bId);
+        if (!blk) return;
+        const curSpan = getBlockSpan(blk);
+        const nextSpan = Math.max(1, curSpan + Number(deltaStr));
+        blk.end = endSlotFromSpan(blk.start, nextSpan);
         saveState();
         renderCampSchedule();
       });
@@ -2589,29 +2680,7 @@
       });
     });
 
-    boardEl.querySelectorAll("[data-tb-add-form]").forEach((form) => {
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const dKey = form.dataset.tbAddForm;
-        const start = form.querySelector(`[data-tb-start="${dKey}"]`).value;
-        const end = form.querySelector(`[data-tb-end="${dKey}"]`).value;
-        const titleInp = form.querySelector(`[data-tb-new-title="${dKey}"]`);
-        const title = titleInp.value.trim();
-        if (!title) return;
-        getDaySchedule(dKey).blocks.push({
-          id: "blk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-          start,
-          end: end > start ? end : nextEndSlot(start),
-          title,
-          sub: "",
-          done: false
-        });
-        saveState();
-        renderCampSchedule();
-      });
-    });
-
-    // Drag & Drop preset chips or existing blocks onto any day card
+    // Drag & Drop onto exact fixed time slot across any day
     boardEl.querySelectorAll("[data-tb-drag]").forEach((el) => {
       el.addEventListener("dragstart", (e) => {
         const [fromDay, blockId] = el.dataset.tbDrag.split("|");
@@ -2623,18 +2692,18 @@
       });
     });
 
-    boardEl.querySelectorAll("[data-tb-drop-day]").forEach((card) => {
-      const dstDay = card.dataset.tbDropDay;
-      card.addEventListener("dragover", (e) => {
+    boardEl.querySelectorAll("[data-tb-drop-slot]").forEach((target) => {
+      const [dstDay, dstSlot] = target.dataset.tbDropSlot.split("|");
+      target.addEventListener("dragover", (e) => {
         e.preventDefault();
-        card.classList.add("is-drag-over");
+        target.classList.add("is-drag-over");
       });
-      card.addEventListener("dragleave", () => {
-        card.classList.remove("is-drag-over");
+      target.addEventListener("dragleave", () => {
+        target.classList.remove("is-drag-over");
       });
-      card.addEventListener("drop", (e) => {
+      target.addEventListener("drop", (e) => {
         e.preventDefault();
-        card.classList.remove("is-drag-over");
+        target.classList.remove("is-drag-over");
         let payload = null;
         try {
           payload = JSON.parse(e.dataTransfer.getData("text/plain"));
@@ -2642,21 +2711,22 @@
         if (!payload) return;
         const dstSched = getDaySchedule(dstDay);
         if (payload.type === "preset" && payload.label) {
-          const lastEnd = dstSched.blocks.length ? dstSched.blocks[dstSched.blocks.length - 1].end : "05:00";
-          const start = startOptions.includes(lastEnd) ? lastEnd : "05:00";
           dstSched.blocks.push({
             id: "blk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-            start,
-            end: nextEndSlot(start),
+            start: dstSlot,
+            end: nextEndSlot(dstSlot),
             title: payload.label,
             sub: "",
             done: false
           });
-        } else if (payload.type === "block" && payload.fromDay && payload.blockId && payload.fromDay !== dstDay) {
+        } else if (payload.type === "block" && payload.fromDay && payload.blockId) {
           const srcSched = getDaySchedule(payload.fromDay);
           const idx = srcSched.blocks.findIndex((b) => b.id === payload.blockId);
           if (idx >= 0) {
             const [moved] = srcSched.blocks.splice(idx, 1);
+            const span = getBlockSpan(moved);
+            moved.start = dstSlot;
+            moved.end = endSlotFromSpan(dstSlot, span);
             dstSched.blocks.push(moved);
           }
         }

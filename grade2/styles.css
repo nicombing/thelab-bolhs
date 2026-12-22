@@ -4730,6 +4730,216 @@ textarea {
   font-size: 0.74rem !important;
 }
 
+/* Fixed Time-Axis Weekly Calendar Grid */
+.xtiles-board {
+  display: block;
+}
+
+.tb-cal-wrap {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.tb-axis-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.tb-axis-head {
+  height: 76px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8px;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.tb-axis-slots {
+  display: grid;
+  gap: 2px;
+}
+
+.tb-axis-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border-radius: 6px;
+  border: 1px solid var(--border-soft);
+}
+
+.tb-axis-cell.is-predawn {
+  background: #1e1b4b;
+  color: #e0e7ff;
+  border-color: #312e81;
+}
+
+.tb-axis-cell.is-dawn {
+  background: linear-gradient(180deg, #312e81 0%, #6366f1 100%);
+  color: #ffffff;
+  border-color: #4f46e5;
+}
+
+.tb-axis-cell.is-sunrise {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: var(--accent-amber-border);
+}
+
+.tb-days-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(185px, 1fr));
+  gap: 8px;
+}
+
+.tb-day-col {
+  display: flex;
+  flex-direction: column;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 6px;
+}
+
+.tb-day-col-head {
+  height: 70px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.tb-day-slots {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+.tb-empty-slot {
+  grid-column: 1;
+  border-radius: 6px;
+  border: 1px dashed #e2e8f0;
+  background: rgba(255, 255, 255, 0.55);
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.tb-empty-slot:hover,
+.tb-empty-slot.is-drag-over {
+  background: var(--accent-teal-soft);
+  border-color: var(--accent-teal);
+}
+
+.tb-slot-quick-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 0.75rem;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.tb-grid-block {
+  grid-column: 1;
+  min-width: 0;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-left: 5px solid var(--accent-teal);
+  border-radius: 8px;
+  padding: 3px 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  overflow: hidden;
+  cursor: grab;
+  z-index: 1;
+}
+
+.tb-grid-block.is-predawn {
+  border-left-color: #1e1b4b;
+  background: #eef2ff;
+}
+
+.tb-grid-block.is-dawn {
+  border-left-color: #4f46e5;
+  background: #f5f3ff;
+}
+
+.tb-grid-block.is-morning {
+  border-left-color: #0284c7;
+  background: #f0f9ff;
+}
+
+.tb-grid-block.is-afternoon {
+  border-left-color: #d97706;
+  background: #fffbeb;
+}
+
+.tb-grid-block.is-evening {
+  border-left-color: #64748b;
+  background: #f1f5f9;
+}
+
+.tb-grid-block.is-done {
+  opacity: 0.7;
+}
+
+.tb-grid-block.is-done .tb-title-input {
+  text-decoration: line-through;
+}
+
+.tb-grid-block-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tb-span-btns {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.tb-span-btn {
+  border: 1px solid #cbd5e1;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--text-secondary);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 1px 3px;
+  cursor: pointer;
+}
+
+.tb-span-btn:hover {
+  border-color: var(--accent-teal);
+  color: var(--accent-teal-hover);
+}
+
+.tb-grid-block:not(.is-multi) .tb-sub-input {
+  display: none;
+}
+
+.tb-grid-block:focus-within .tb-sub-input,
+.tb-grid-block.has-sub .tb-sub-input {
+  display: block;
+}
+
 .camp-sched-time {
   display: flex;
   align-items: center;
